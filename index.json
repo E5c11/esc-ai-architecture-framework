@@ -1,6 +1,6 @@
 {
-  "generated": "2026-10-31T18:44:29.122612+00:00",
-  "count": 137,
+  "generated": "2026-11-25T07:41:28.420200+00:00",
+  "count": 147,
   "documents": [
     {
       "id": "ARCH-BE",
@@ -158,6 +158,40 @@
       "rule_evidence": {}
     },
     {
+      "id": "ARCH-BE-INGEST",
+      "type": "rules",
+      "layer": "architectures",
+      "path": "architectures/backend-service/ingestion.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-SERVICE"
+      ],
+      "related": [
+        "ARCH-BE-READ-VIEWS",
+        "CORE-SSOT"
+      ],
+      "tags": [
+        "ingestion",
+        "client-data",
+        "timestamps",
+        "clock-skew",
+        "clamping",
+        "normalisation",
+        "idempotency",
+        "analytics-events",
+        "sessions"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 5
+      }
+    },
+    {
       "id": "ARCH-BE-PAGINATION",
       "type": "rules",
       "layer": "architectures",
@@ -220,6 +254,42 @@
       "rule_evidence": {}
     },
     {
+      "id": "ARCH-BE-READ-VIEWS",
+      "type": "rules",
+      "layer": "architectures",
+      "path": "architectures/backend-service/read-views.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-ENTITY"
+      ],
+      "related": [
+        "CORE-API-STABILITY",
+        "CORE-SSOT",
+        "PLAT-BE-JPA",
+        "PLAT-BE-AUTHZ"
+      ],
+      "tags": [
+        "sql-views",
+        "read-model",
+        "reporting",
+        "analytics",
+        "dashboard",
+        "database-contract",
+        "least-privilege",
+        "pii",
+        "postgres"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 8
+      }
+    },
+    {
       "id": "ARCH-BE-SERVICE",
       "type": "rules",
       "layer": "architectures",
@@ -252,6 +322,40 @@
       ],
       "status": "active",
       "rule_evidence": {}
+    },
+    {
+      "id": "ARCH-BE-STARTUP-TASKS",
+      "type": "rules",
+      "layer": "architectures",
+      "path": "architectures/backend-service/startup-tasks.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-SERVICE"
+      ],
+      "related": [
+        "PLAT-BE-SPRING",
+        "ARCH-BE-READ-VIEWS",
+        "PLAT-BE-AUTHZ"
+      ],
+      "tags": [
+        "startup",
+        "application-runner",
+        "maintenance",
+        "idempotent",
+        "advisory-lock",
+        "partitions",
+        "bootstrap",
+        "scheduler"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 5
+      }
     },
     {
       "id": "ARCH-PC",
@@ -1157,6 +1261,51 @@
       }
     },
     {
+      "id": "ARCH-WEB-APP-ANALYTICS",
+      "type": "rules",
+      "layer": "architectures",
+      "path": "architectures/web-app/analytics.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [
+        "server"
+      ],
+      "architecture": "web-app",
+      "requires": [
+        "ARCH-WEB-APP",
+        "ARCH-WEB-APP-DATASOURCE",
+        "ARCH-WEB-APP-COMPOSITION",
+        "ARCH-BE-READ-VIEWS"
+      ],
+      "related": [
+        "ARCH-WEB-APP-USECASE",
+        "ARCH-WEB-APP-DOMAIN",
+        "PLAT-WEB-URL-STATE",
+        "PLAT-WEB-STAFF-SESSION",
+        "PLAT-WEB-DS-THEME",
+        "QG-WEB-TESTING"
+      ],
+      "tags": [
+        "analytics",
+        "dashboard",
+        "metrics",
+        "metric-registry",
+        "reporting",
+        "sql",
+        "postgres",
+        "time-windows",
+        "timezone",
+        "availability",
+        "kpi",
+        "charts"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 10
+      }
+    },
+    {
       "id": "ARCH-WEB-APP-COMPONENT",
       "type": "guide",
       "layer": "architectures",
@@ -1259,7 +1408,8 @@
         "ARCH-WEB-APP-DOMAIN",
         "ARCH-PC-DATASOURCE",
         "PLAT-WEB-HTTP",
-        "PLAT-WEB-FORMS"
+        "PLAT-WEB-FORMS",
+        "PLAT-WEB-NEXT-DATA"
       ],
       "tags": [
         "datasource",
@@ -1271,11 +1421,14 @@
         "firestore",
         "rest",
         "postgres",
-        "fake"
+        "fake",
+        "snapshot",
+        "build-time",
+        "contract"
       ],
       "status": "active",
       "rule_evidence": {
-        "exercised": 13,
+        "exercised": 18,
         "unproven": 3
       }
     },
@@ -1416,7 +1569,10 @@
         "ARCH-WEB-APP-COMPOSITION",
         "ARCH-PC-FEATURE",
         "PLAT-WEB-DS-COMPONENT",
-        "PLAT-WEB-NEXT"
+        "PLAT-WEB-NEXT",
+        "PLAT-WEB-PDF",
+        "PLAT-WEB-STATE",
+        "ARCH-WEB-APP-DATASOURCE"
       ],
       "tags": [
         "feature",
@@ -1426,11 +1582,15 @@
         "app-router",
         "public-surface",
         "shared",
-        "promotion"
+        "promotion",
+        "migration",
+        "lib",
+        "path-alias",
+        "route-handler"
       ],
       "status": "active",
       "rule_evidence": {
-        "exercised": 6,
+        "exercised": 9,
         "unproven": 4
       }
     },
@@ -1549,11 +1709,13 @@
         "cycles",
         "packages",
         "monorepo",
-        "refactoring"
+        "refactoring",
+        "server-only",
+        "server-surface"
       ],
       "status": "active",
       "rule_evidence": {
-        "exercised": 5,
+        "exercised": 6,
         "unproven": 3
       }
     },
@@ -1613,17 +1775,23 @@
       ],
       "related": [
         "ARCH-WEB-APP-DOMAIN",
-        "ARCH-PC-REPOSITORY"
+        "ARCH-PC-REPOSITORY",
+        "ARCH-WEB-APP-COMPOSITION",
+        "PLAT-WEB-PDF"
       ],
       "tags": [
         "repository",
         "ssot",
         "coordination",
         "cache",
-        "multi-source"
+        "multi-source",
+        "visibility",
+        "tombstone",
+        "filter"
       ],
       "status": "active",
       "rule_evidence": {
+        "exercised": 1,
         "unproven": 3
       }
     },
@@ -2456,7 +2624,8 @@
         "PLAT-WEB-NEXT-STATIC",
         "PLAT-WEB-NEXT-FIREBASE",
         "PLAT-WEB-HTTP",
-        "PLAT-WEB-HTTP-BROWSER"
+        "PLAT-WEB-HTTP-BROWSER",
+        "PLAT-WEB-PDF"
       ],
       "tags": [
         "web",
@@ -2621,6 +2790,43 @@
       ],
       "status": "active",
       "rule_evidence": {}
+    },
+    {
+      "id": "PLAT-BE-AUTHZ",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/backend/authorization.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-CONTROLLER",
+        "PLAT-BE-SECURITY"
+      ],
+      "related": [
+        "ARCH-BE-SERVICE",
+        "ARCH-BE-ERROR",
+        "CORE-TESTING"
+      ],
+      "tags": [
+        "security",
+        "authorization",
+        "permissions",
+        "roles",
+        "rbac",
+        "staff",
+        "admin",
+        "method-security",
+        "preauthorize",
+        "bootstrap"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 7
+      }
     },
     {
       "id": "PLAT-BE-JPA",
@@ -4174,7 +4380,9 @@
         "lint"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "exercised": 1
+      }
     },
     {
       "id": "PLAT-WEB-NEXT-APP",
@@ -4207,7 +4415,9 @@
         "error-digest"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "exercised": 2
+      }
     },
     {
       "id": "PLAT-WEB-NEXT-APP-DEPLOY",
@@ -4238,7 +4448,9 @@
         "connection-pool"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "exercised": 2
+      }
     },
     {
       "id": "PLAT-WEB-NEXT-DATA",
@@ -4260,7 +4472,9 @@
       "related": [
         "PLAT-WEB-NEXT-STATIC",
         "PLAT-WEB-HTTP",
-        "ARCH-WEB-APP-DOMAIN"
+        "ARCH-WEB-APP-DOMAIN",
+        "ARCH-WEB-APP-REPOSITORY",
+        "PLAT-WEB-PDF"
       ],
       "tags": [
         "nextjs",
@@ -4272,10 +4486,14 @@
         "suspense",
         "streaming",
         "revalidation",
-        "server-runtime"
+        "server-runtime",
+        "build-time-data",
+        "snapshot"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "unproven": 1
+      }
     },
     {
       "id": "PLAT-WEB-NEXT-FIREBASE",
@@ -4350,6 +4568,51 @@
       "rule_evidence": {}
     },
     {
+      "id": "PLAT-WEB-PDF",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/server-pdf.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [
+        "server"
+      ],
+      "architecture": "web-app",
+      "requires": [
+        "ARCH-WEB-APP",
+        "PLAT-WEB-NEXT-APP",
+        "ARCH-WEB-APP-COMPOSITION",
+        "ARCH-WEB-APP-DOMAIN"
+      ],
+      "related": [
+        "ARCH-WEB-APP-FEATURE-STRUCTURE",
+        "ARCH-WEB-APP-REPOSITORY",
+        "ARCH-WEB-APP-DATASOURCE",
+        "PLAT-WEB-NEXT-APP-DEPLOY",
+        "PLAT-WEB-NEXT",
+        "QG-WEB-TESTING",
+        "ORCH-WEB-APP"
+      ],
+      "tags": [
+        "pdf",
+        "react-pdf",
+        "route-handler",
+        "fonts",
+        "images",
+        "licensing",
+        "attribution",
+        "limits",
+        "server-runtime",
+        "download"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "exercised": 8,
+        "unproven": 1
+      }
+    },
+    {
       "id": "PLAT-WEB-REACT",
       "type": "guide",
       "layer": "platforms",
@@ -4421,6 +4684,49 @@
       "rule_evidence": {}
     },
     {
+      "id": "PLAT-WEB-STAFF-SESSION",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/staff-session.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [
+        "server"
+      ],
+      "architecture": "web-app",
+      "requires": [
+        "ARCH-WEB-APP",
+        "PLAT-WEB-NEXT-APP",
+        "PLAT-WEB-HTTP",
+        "PLAT-BE-AUTHZ"
+      ],
+      "related": [
+        "ARCH-WEB-APP-COMPOSITION",
+        "ARCH-WEB-APP-ERR-FLOW",
+        "PLAT-WEB-A11Y",
+        "QG-WEB-TESTING"
+      ],
+      "tags": [
+        "auth",
+        "session",
+        "staff",
+        "admin",
+        "cookies",
+        "proxy",
+        "permissions",
+        "sign-in",
+        "nextjs",
+        "server-actions",
+        "environments"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 8,
+        "exercised": 1
+      }
+    },
+    {
       "id": "PLAT-WEB-STATE",
       "type": "guide",
       "layer": "platforms",
@@ -4438,9 +4744,12 @@
         "ARCH-WEB",
         "ARCH-WEB-COMPONENTS",
         "ARCH-WEB-APP",
+        "ARCH-WEB-APP-COMPOSITION",
+        "ARCH-WEB-APP-DOMAIN",
         "PLAT-WEB-REACT",
         "PLAT-WEB-FIREBASE",
-        "PLAT-WEB-NEXT"
+        "PLAT-WEB-NEXT",
+        "PLAT-WEB-NEXT-STATIC"
       ],
       "tags": [
         "state",
@@ -4449,10 +4758,19 @@
         "context",
         "react-router",
         "routing",
-        "auth-guard"
+        "auth-guard",
+        "local-storage",
+        "persistence",
+        "schema-version",
+        "migration",
+        "hydration",
+        "use-sync-external-store",
+        "app-router"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "exercised": 4
+      }
     },
     {
       "id": "PLAT-WEB-STYLING",
@@ -4481,6 +4799,89 @@
       ],
       "status": "active",
       "rule_evidence": {}
+    },
+    {
+      "id": "PLAT-WEB-URL-STATE",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/url-state.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [
+        "server"
+      ],
+      "architecture": "web-app",
+      "requires": [
+        "ARCH-WEB-APP",
+        "PLAT-WEB-NEXT-APP"
+      ],
+      "related": [
+        "ARCH-WEB-APP-ANALYTICS",
+        "PLAT-WEB-NEXT-DATA",
+        "PLAT-WEB-STATE",
+        "ARCH-WEB-APP-HOOK"
+      ],
+      "tags": [
+        "url-state",
+        "search-params",
+        "query-string",
+        "filters",
+        "pivot",
+        "shareable-links",
+        "zod",
+        "nextjs",
+        "server-components"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 6
+      }
+    },
+    {
+      "id": "PLAT-WEB-VISITOR-SESSION",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/visitor-session.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [
+        "server"
+      ],
+      "architecture": "web-app",
+      "requires": [
+        "ARCH-WEB-APP",
+        "PLAT-WEB-NEXT-APP",
+        "PLAT-WEB-HTTP",
+        "PAT-ANALYTICS-EVENTS"
+      ],
+      "related": [
+        "PLAT-WEB-STAFF-SESSION",
+        "PLAT-WEB-NEXT-APP-DEPLOY",
+        "ARCH-WEB-APP-COMPOSITION",
+        "ARCH-WEB-APP-ERR-FLOW",
+        "QG-WEB-TESTING"
+      ],
+      "tags": [
+        "auth",
+        "session",
+        "anonymous",
+        "visitor",
+        "cookies",
+        "analytics",
+        "events",
+        "sendBeacon",
+        "rate-limit",
+        "cloudflare",
+        "nextjs",
+        "bff"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "exercised": 5,
+        "unproven": 2
+      }
     },
     {
       "id": "QG-MOB-NATIVE",
@@ -4531,7 +4932,8 @@
       "related": [
         "QG-TESTING",
         "BUILD-COVERAGE",
-        "BUILD-STATIC-ANALYSIS"
+        "BUILD-STATIC-ANALYSIS",
+        "QG-WEB-APP-REVIEW-CHECKLIST"
       ],
       "tags": [
         "review",
@@ -4575,6 +4977,35 @@
       "rule_evidence": {}
     },
     {
+      "id": "QG-WEB-APP-REVIEW-CHECKLIST",
+      "type": "guide",
+      "layer": "quality-gates",
+      "path": "quality-gates/web-app-review-checklist.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [],
+      "architecture": "web-app",
+      "requires": [
+        "QG-REVIEW",
+        "QG-WEB-TESTING",
+        "ARCH-WEB-APP",
+        "PLAT-WEB-STAFF-SESSION"
+      ],
+      "related": [],
+      "tags": [
+        "review",
+        "checklist",
+        "nextjs",
+        "server-components",
+        "route-handlers",
+        "accessibility",
+        "licensing"
+      ],
+      "status": "active",
+      "rule_evidence": {}
+    },
+    {
       "id": "QG-WEB-TESTING",
       "type": "guide",
       "layer": "quality-gates",
@@ -4604,7 +5035,10 @@
         "emulator"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "exercised": 5,
+        "unproven": 1
+      }
     }
   ]
 }

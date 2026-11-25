@@ -66,6 +66,52 @@ rendering, and `react-hook-form`'s own submit handling are all things
 `QG-WEB-TESTING-SA-01` explicitly excludes from this test's scope, since
 none of them are what the action's own logic is responsible for.
 
+## Route Handlers
+
+```rule
+id: QG-WEB-TESTING-RH-01
+statement: A Route Handler MUST be tested by calling its exported method with a `Request` (or `NextRequest` when Next-specific request fields are needed), without starting a server, and asserting its status, relevant headers and body.
+type: hard
+scope: testing
+evidence: exercised
+enforced_by: [reviewer]
+violation_message: Violates QG-WEB-TESTING-RH-01 — call the exported Route Handler with a Request and assert the HTTP contract; do not start Next.js merely to test the handler's own behavior.
+```
+
+```typescript
+import { describe, expect, it } from 'vitest';
+import { GET } from '@/app/api/papers/[paperId]/route';
+
+describe('GET /api/papers/[paperId]', () => {
+  it('returns a downloadable PDF', async () => {
+    const response = await GET(
+      new Request('http://localhost/api/papers/paper-1'),
+      { params: Promise.resolve({ paperId: 'paper-1' }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('application/pdf');
+    expect(response.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="paper-1.pdf"',
+    );
+
+    const body = new Uint8Array(await response.arrayBuffer());
+    expect(new TextDecoder().decode(body.slice(0, 5))).toBe('%PDF-');
+  });
+});
+```
+
+Use `new Request(...)` for an ordinary HTTP request. `NextRequest` from
+`next/server` is available when the handler reads `nextUrl` or `cookies`:
+`new NextRequest('http://localhost/api/papers/paper-1')`. Pass the route
+context that the exported handler declares for a dynamic route; a handler with
+no dynamic parameters needs only the request. A `POST` test uses the same
+pattern with `method`, `content-type` and `body` in the `RequestInit`.
+
+The handler test owns the HTTP contract — status, headers and body — while its
+UseCase still has its own plain TypeScript tests. It does not replace an E2E
+test for Next.js routing, rewrites or a browser download.
+
 ## MSW at the Provider boundary
 
 ```rule
@@ -110,19 +156,48 @@ Server Action.
 
 ```rule
 id: QG-WEB-TESTING-MW-01
-statement: An auth flow gated by `proxy.ts` (`middleware.ts` before Next.js 16) MUST be covered by an integration/E2E test — a component or unit test cannot exercise the middleware boundary.
-type: soft
+statement: A `proxy.ts` matcher and its cookie-only early-redirect behavior MUST be unit tested with `unstable_doesMiddlewareMatch` and a direct call to the exported proxy function; an E2E test MAY additionally prove the routing wiring.
+type: hard
 scope: testing
+evidence: exercised
 enforced_by: [reviewer]
-violation_message: Violates QG-WEB-TESTING-MW-01 — proxy-gated auth needs an E2E layer (e.g. Playwright); no lower test level reaches it.
+violation_message: Violates QG-WEB-TESTING-MW-01 — test the proxy matcher with unstable_doesMiddlewareMatch and call the exported proxy with a NextRequest; do not assume this optional redirect is the authorization boundary.
 ```
 
-`proxy.ts` (`middleware.ts` before Next.js 16) runs at the Next.js routing layer itself, before any
-component renders — there is no way to mount a component or call a
-function in a unit test that actually exercises it. An E2E test (Playwright
-or equivalent) that navigates to a protected route as an unauthenticated
-user and asserts on the redirect is the only test level that reaches this
-boundary at all.
+Next.js 16.3.4 exports `unstable_doesMiddlewareMatch` — **not**
+`unstable_doesProxyMatch` — from `next/experimental/testing/server`. It tests
+whether the exported `config.matcher` selects a request. The proxy remains a
+function and can be called with `NextRequest`; this unit test does not start a
+server or claim to exercise Next.js's routing wiring.
+
+```typescript
+import { NextRequest } from 'next/server';
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
+import { config, proxy } from '@/proxy';
+
+it('matches a protected route but not Next assets', () => {
+  expect(unstable_doesMiddlewareMatch({
+    config,
+    url: 'https://app.test/questions',
+  })).toBe(true);
+  expect(unstable_doesMiddlewareMatch({
+    config,
+    url: 'https://app.test/_next/static/chunk.js',
+  })).toBe(false);
+});
+
+it('redirects a request without the session cookie', () => {
+  const response = proxy(new NextRequest('https://app.test/questions'));
+
+  expect(response.headers.get('location')).toBe('https://app.test/sign-in');
+});
+```
+
+If `proxy` is `async`, await it. Add a Playwright redirect smoke test when the
+application needs to prove Next's routing wiring, but do not treat the proxy
+as security enforcement. Per `PLAT-WEB-STAFF-SESSION-VERIFY-01`, every
+protected Server Component, Server Function and Route Handler calls the
+server-only session/permission helper itself; those calls have their own tests.
 
 ## Setup
 
@@ -131,6 +206,44 @@ Vitest with React Testing Library, as the Next.js guide sets it up: `vitest`,
 `vite-tsconfig-paths`, with `environment: 'jsdom'`. Domain and UseCase tests need none
 of it and run in the default Node environment.
 
+## localStorage-backed client state
+
+```rule
+id: QG-WEB-TESTING-STORE-01
+statement: A client store backed by `localStorage` MUST be tested in Vitest's jsdom environment for an empty store, a current stored value and at least one supported older schema value.
+type: hard
+scope: testing
+evidence: exercised
+enforced_by: [reviewer]
+violation_message: Violates QG-WEB-TESTING-STORE-01 — exercise localStorage in jsdom, including migration from a supported old schema; an in-memory-only test cannot prove persisted state remains readable.
+```
+
+```typescript
+// @vitest-environment jsdom
+import { beforeEach, expect, it } from 'vitest';
+import { loadDraft } from '@/features/questions/draftStore';
+
+beforeEach(() => localStorage.clear());
+
+it('migrates the version 1 draft stored by an older app', () => {
+  localStorage.setItem('question-draft', JSON.stringify({
+    version: 1,
+    question: 'Explain photosynthesis',
+    mark: 5,
+  }));
+
+  expect(loadDraft()).toEqual({
+    version: 2,
+    question: 'Explain photosynthesis',
+    marks: 5,
+  });
+});
+```
+
+Use the real storage key and an actual old serialized shape from the migration
+contract. Clear `localStorage` before every test so persistence from one test
+cannot make another pass accidentally.
+
 ## Async Server Components
 
 ```rule
@@ -138,16 +251,119 @@ id: QG-WEB-TESTING-RSC-01
 statement: An `async` Server Component MUST be covered by an end-to-end test, not a Vitest or React Testing Library test, and its logic MUST be kept small enough that this is sufficient.
 type: hard
 scope: testing
+evidence: unproven
 enforced_by: [reviewer]
 violation_message: Violates QG-WEB-TESTING-RSC-01 — An `async` Server Component MUST be covered by an end-to-end test, not a Vitest or React Testing Library test, and its logic MUST be kept small enough that this is sufficient.
 ```
 
 Per the Next.js documentation, Vitest does not support `async` Server Components;
-synchronous Server and Client Components can be unit tested. The architecture keeps the
-Server Component shell thin (`ARCH-WEB-APP-COMP-SERVER-01`): it obtains data through a
-UseCase or DataSource and maps it to props, so the logic worth testing is in layers that
-have their own tests, and one end-to-end check that the shell renders real data covers
-the rest.
+synchronous Server and Client Components can be unit tested. Test an async
+Server Component through Playwright against `next dev` locally or `next start`
+after a production build; Vitest and React Testing Library cannot render it.
+Client Components use Vitest + React Testing Library + jsdom; pure functions
+use Vitest and need neither React Testing Library nor jsdom.
+
+Add `@playwright/test@1.65.1` as a development dependency, then install the
+browser used by the project (for example, `npx playwright install chromium`).
+
+```typescript
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  use: { baseURL: 'http://127.0.0.1:3000' },
+  webServer: {
+    command: process.env.CI
+      ? 'npm run start -- --port 3000'
+      : 'npm run dev -- --port 3000',
+    url: 'http://127.0.0.1:3000',
+    reuseExistingServer: !process.env.CI,
+  },
+});
+```
+
+In CI, run the build gate before `test:e2e`, so `next start` has a production
+build to serve. The architecture keeps the Server Component shell thin
+(`ARCH-WEB-APP-COMP-SERVER-01`): it obtains data through a UseCase or
+DataSource and maps it to props, so layer tests cover the logic and an E2E
+check covers the rendered shell.
+
+## PDF output
+
+```rule
+id: QG-WEB-TESTING-PDF-01
+statement: A generated PDF MUST have a Node smoke test that renders the document to a Buffer, opens it with a PDF parser, asserts the page count and asserts the required visible text.
+type: hard
+scope: testing
+evidence: exercised
+enforced_by: [reviewer]
+violation_message: Violates QG-WEB-TESTING-PDF-01 — render the PDF to a Buffer and parse it in Node; a React tree assertion does not prove the downloadable PDF opens or contains its required content.
+```
+
+For `@react-pdf/renderer` 4.9.0, use its Node `renderToBuffer` API. Add
+`pdfjs-dist@5.4.296` as a dev dependency and import its Node-compatible legacy
+build; it requires Node `>=20.16.0 || >=22.3.0` and does not need a browser.
+
+```typescript
+import { renderToBuffer } from '@react-pdf/renderer';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { expect, it } from 'vitest';
+import { QuestionPaper } from '@/features/papers/QuestionPaper';
+
+it('opens the generated paper and includes its required content', async () => {
+  const bytes = await renderToBuffer(
+    <QuestionPaper questions={[{ text: 'Explain photosynthesis', marks: 5 }]} />,
+  );
+  const pdf = await getDocument({ data: new Uint8Array(bytes) }).promise;
+
+  try {
+    expect(pdf.numPages).toBe(1);
+    const page = await pdf.getPage(1);
+    const content = await page.getTextContent();
+    const text = content.items
+      .map((item) => ('str' in item ? item.str : ''))
+      .join(' ');
+
+    expect(text).toContain('Explain photosynthesis');
+    expect(text).toContain('5 marks');
+    expect(text).toContain('Credit: AMPM');
+  } finally {
+    await pdf.destroy();
+  }
+});
+```
+
+This is a smoke test for an openable, readable file, not a pixel-layout test.
+Use the actual required question, mark and credit/attribution strings.
+
+## Minimum Next.js gate
+
+```rule
+id: QG-WEB-TESTING-GATE-01
+statement: A Next.js web app's required local and CI gate MUST run lint, `tsc --noEmit`, `vitest run` and `next build`; Playwright is a separate E2E step.
+type: hard
+scope: testing
+evidence: exercised
+enforced_by: [ci, reviewer]
+violation_message: Violates QG-WEB-TESTING-GATE-01 — run lint, typecheck, unit tests and the production build in the required gate; keep browser E2E explicit and separate.
+```
+
+```json
+{
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "next build",
+    "test:e2e": "playwright test",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+  }
+}
+```
+
+Run `npm run test:e2e` separately after `npm run build` when an E2E environment
+is available. This keeps the fast, deterministic gate required while making
+browser coverage visible rather than silently omitted.
 
 ## Testing by layer
 
@@ -162,7 +378,8 @@ layer document; this table is the index.
 | Hook | `renderHook` inside a test provider with fakes | Fake graph from `createApp` | `ARCH-WEB-APP-HOOK-TEST-01` |
 | Presentational component | Plain props, queried by role | None | `ARCH-WEB-APP-COMP-TEST-01` |
 | Root view | Hook-level fake covering each `ViewState` | Fake graph | `ARCH-WEB-APP-COMP-TEST-01` |
-| Async Server Component, proxy | End-to-end | A real running app | `QG-WEB-TESTING-RSC-01`, `QG-WEB-TESTING-MW-01` |
+| Async Server Component | Playwright end-to-end | A real running app | `QG-WEB-TESTING-RSC-01` |
+| proxy matcher and early redirect | Direct Vitest test; optional Playwright wiring smoke test | `NextRequest` | `QG-WEB-TESTING-MW-01` |
 | Static export on its host | Direct load of every route | The real host | `PLAT-WEB-NEXT-STATIC-DIRECT-01` |
 
 

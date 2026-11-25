@@ -6,7 +6,7 @@ platform: [web]
 architecture: [web-app]
 requires: [ARCH-WEB-APP, ARCH-WEB-APP-FEATURE-STRUCTURE, ARCH-WEB-APP-DOMAIN, CORE-COUPLING, CORE-NAMING]
 related: [ARCH-WEB-APP-COMPOSITION, ARCH-PY-MODULES]
-tags: [modules, cohesion, size, public-surface, barrel, cycles, packages, monorepo, refactoring]
+tags: [modules, cohesion, size, public-surface, barrel, cycles, packages, monorepo, refactoring, server-only, server-surface]
 status: active
 ---
 
@@ -75,6 +75,22 @@ violation_message: Violates ARCH-WEB-APP-MOD-API-01 — A package or feature MUS
 `export *` makes the public surface whatever the files happen to export today, so an
 internal helper becomes depended on by accident, and the next rename is a breaking
 change nobody chose. It also defeats tree-shaking in a way that grows every bundle.
+
+```rule
+id: ARCH-WEB-APP-MOD-API-02
+statement: In the `server` runtime, a feature with server-only exports (a Route Handler's handler, a Server Action, a server shell's data function) MUST expose them from a second surface, `features/{feature}/server.ts`, that begins with `import 'server-only'`, and `index.ts` MUST stay importable from client code; route files and other features import a feature only through one of these two files.
+type: hard
+scope: structure
+evidence: exercised
+enforced_by: [reviewer]
+violation_message: Violates ARCH-WEB-APP-MOD-API-02 — Server-only exports go in `features/{feature}/server.ts` (starting `import 'server-only'`); `index.ts` stays client-safe; routes and features import a feature only through these two files.
+```
+
+One `index.ts` that re-exports both a Client Component and a module marked `server-only` breaks the first
+Client Component that imports the feature: the client bundle pulls in the server module and the build fails.
+Two surfaces keep each import side honest, and `server.ts` falls outside the folder patterns the
+architecture check treats as internals (`ARCH-WEB-APP-DEP-07`), so `app/**/route.ts` may import it. The
+same explicit-list rule as `ARCH-WEB-APP-MOD-API-01` applies to it.
 
 ```rule
 id: ARCH-WEB-APP-MOD-CYCLE-01
@@ -160,6 +176,7 @@ repository's worth of files. The contract is `ARCH-WEB-APP-DEP-08`.
 - A 900-line module that fetches, calculates and renders
 - A function that parses a response and also computes figures from it
 - `export * from './internals'` in a public surface
+- A feature `index.ts` that re-exports a `server-only` module beside a Client Component
 - An import of `features/x/data/FirestoreXDataSource` from another feature
 - An import cycle "fixed" by a dynamic `import()` inside a function
 - `utils.ts`, `helpers/`, `common/`

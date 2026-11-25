@@ -360,7 +360,7 @@ layer appears when logic outgrows one call, not before.
 
 ```rule
 id: ARCH-WEB-APP-REPO-01
-statement: A Repository SHOULD be introduced only when one entity is assembled from more than one DataSource (for example a cache and a live source), and SHOULD NOT be added speculatively.
+statement: A Repository SHOULD be introduced only when one entity is assembled from more than one DataSource (for example a cache and a live source), or when a single DataSource needs a visibility filter that every read must pass (ARCH-WEB-APP-REP-VISIBLE-01), and SHOULD NOT be added speculatively.
 type: soft
 scope: structure
 evidence: exercised
@@ -369,7 +369,9 @@ violation_message: Violates ARCH-WEB-APP-REPO-01 — Introduce a Repository only
 ```
 
 **No Repository layer by default** — decided, not deferred. Most features have
-one source, so a DataSource behind its interface is the whole data boundary.
+one source, so a DataSource behind its interface is the whole data boundary. The one
+exception is a source whose rows must be filtered before any page sees them (hidden, deleted, unpublished):
+that filter lives in a Repository so no page can bypass it (`ARCH-WEB-APP-REP-VISIBLE-01`).
 
 ### Runtime and auth
 
@@ -441,10 +443,12 @@ counts as an "error message": a boundary shows presentation copy, never `error.m
 A `server`-runtime app already has a server boundary (Server Actions and Route
 Handlers); that is not a BFF in this sense. A BFF is an additional service.
 
-**Auth enforcement.** In the `server` runtime: `proxy.ts` (`middleware.ts` before
-Next.js 16), not a per-page
-guard component. Auth is checked once, before any Server Component renders, rather
-than repeated per protected route the way `web-spa`'s `AuthGuard` does. In the
+**Auth enforcement.** In the `server` runtime: on the server, next to the data, not in
+a client guard component. Every protected Server Component, Server Function and Route
+Handler calls one server-only session helper; `proxy.ts` (`middleware.ts` before
+Next.js 16) may add an optimistic cookie-only redirect for a route group but is never
+the only check (`PLAT-WEB-NEXT-MW-01`, `PLAT-WEB-STAFF-SESSION-VERIFY-01`). This
+replaces `web-spa`'s `AuthGuard`, which only hides a page the server still serves. In the
 `static-export` runtime there is no request-time proxy; the provider's access
 rules enforce access (`ARCH-WEB-APP-RUNTIME-02`) and the client reflects the
 signed-in state. With Firebase the SDK owns that state (`PLAT-WEB-NEXT-FIREBASE`);

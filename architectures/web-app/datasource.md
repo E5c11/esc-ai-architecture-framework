@@ -5,8 +5,8 @@ layer: architectures
 platform: [web]
 architecture: [web-app]
 requires: [ARCH-WEB-APP, ARCH-WEB-APP-ERR-CLASSES, PAT-DATA-ACCESS, PAT-OUTCOME, PAT-OBSERVER, CORE-NAMING]
-related: [ARCH-WEB-APP-REPOSITORY, ARCH-WEB-APP-DOMAIN, ARCH-PC-DATASOURCE, PLAT-WEB-HTTP, PLAT-WEB-FORMS]
-tags: [datasource, provider, mapping, parsing, outcome, subscription, firestore, rest, postgres, fake]
+related: [ARCH-WEB-APP-REPOSITORY, ARCH-WEB-APP-DOMAIN, ARCH-PC-DATASOURCE, PLAT-WEB-HTTP, PLAT-WEB-FORMS, PLAT-WEB-NEXT-DATA]
+tags: [datasource, provider, mapping, parsing, outcome, subscription, firestore, rest, postgres, fake, snapshot, build-time, contract]
 status: active
 ---
 
@@ -263,6 +263,140 @@ violation_message: Violates ARCH-WEB-APP-DS-SCHEMA-01 — A change to a stored d
 
 This is the Firestore stand-in for a migration file, since a schemaless store has no tool to force one. Documents SHOULD carry a `schemaVersion`. When old documents cannot be reconstructed, use the versioned reader and show how many were excluded.
 
+## Build-time snapshot
+
+Some content changes on the publisher's schedule, not the user's: a question bank, a catalogue, a set of
+rules. A `server`-runtime app can take a copy of it from the API while it is built and read that copy
+from disk, so a page never waits on the API and the deployed build always shows one consistent version.
+The copy is a provider like any other, and the module that reads it is a DataSource.
+
+```
+scripts/snapshot-content.ts                       Build step: fetch from the API, parse, write the files and meta.json
+snapshot/                                         The files (not under public/, features/ or the top-level data/ code folder)
+├── questions.json
+└── meta.json                                     { source, contractVersion, takenAt }
+features/{feature}/data/
+├── snapshot.schema.ts                            Schemas for each file, written against the API contract's types
+├── Snapshot{Entity}DataSource.ts                 Reads, parses and caches the files; server-only
+└── Fake{Entity}DataSource.ts
+```
+
+```rule
+id: ARCH-WEB-APP-DS-SNAPSHOT-01
+statement: A snapshot of API content taken at build time MUST be read only through a server-only `Snapshot{Entity}DataSource` that receives its directory from configuration and is the only module that knows the file layout; the files MUST NOT live under `public/` or a source folder, and no page, Route Handler or script outside the build step MAY read them directly.
+type: hard
+scope: structure
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates ARCH-WEB-APP-DS-SNAPSHOT-01 — Read a build-time snapshot only through a server-only `Snapshot{Entity}DataSource` that gets its directory from configuration and alone knows the file layout; keep the files out of `public/` and source folders; nothing else reads them.
+```
+
+A file under `public/` is served to anyone as it is, around every filter the app applies
+(`ARCH-WEB-APP-REP-VISIBLE-01`). The directory comes from `loadConfig` (`ARCH-WEB-APP-COMPOSE-CONFIG-01`),
+which is also how a test or a fixture run points the app at another snapshot. The DataSource reads and
+parses each file once and keeps the parsed promise for the life of the server graph; a failed read is not
+kept, so the next request tries again. It returns domain values through `Promise<Outcome<T>>` like any
+DataSource (`ARCH-WEB-APP-DS-RETURN-01`), and a missing optional file (one older snapshots do not have) is
+an empty list only where the schema says the file is optional.
+
+```rule
+id: ARCH-WEB-APP-DS-SNAPSHOT-02
+statement: A snapshot MUST be refreshed only by a build step that runs before `next build` and writes the files with a `meta.json` naming the source, the contract version and the time taken; while an environment is configured to read the snapshot, the app MUST NOT fetch the same content from the API at run time, as a fallback or otherwise (an environment configured to read live uses the live DataSource only, `ARCH-WEB-APP-DS-SOURCE-01`).
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates ARCH-WEB-APP-DS-SNAPSHOT-02 — Refresh a snapshot only in a build step before `next build`, writing a `meta.json` with source, contract version and time; never fetch the same content from the API at run time.
+```
+
+One build, one version of the content: a page that falls back to the live API shows a mix of two versions
+and makes the build depend on the API at run time, which the snapshot exists to avoid. To publish new
+content, rebuild and redeploy. The build step lives in `scripts/`, may import the feature's
+`snapshot.schema.ts` (and nothing from `components/` or `hooks/`), and imports it by a relative path or a
+package name, since a script run by Node does not resolve the `@/` alias. Run under Node's own type
+stripping (22.18 and later), a relative import needs its `.ts` extension (`allowImportingTsExtensions` in
+`tsconfig.json`) and the imported modules must avoid TypeScript-only runtime syntax such as `enum`. The page that shows "content as
+of" reads `takenAt` through the same DataSource. Under Cache Components the read is cached for the life
+of the build (`PLAT-WEB-NEXT-DATA-BUILD-01`).
+
+### Snapshot or live, per environment
+
+The same content can come from a build-time snapshot in one environment and from the live API in another:
+a dev portal that should show content the moment it is published, a prod portal that should show one
+reviewed version per deploy. Both are DataSources behind the same interface, and configuration picks one
+per environment; nothing switches at run time.
+
+```rule
+id: ARCH-WEB-APP-DS-SOURCE-01
+statement: When an environment may read content either from a build-time snapshot or live from the API, both MUST be DataSources implementing the same interface and passing the same contract test, the composition root MUST pick exactly one per environment from validated configuration (failing at startup on an unknown or incomplete setting), the Repository and its visibility predicate MUST be the same for both, and the app MUST NEVER fall back from one to the other at run time.
+type: hard
+scope: structure
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates ARCH-WEB-APP-DS-SOURCE-01 — Make snapshot and live reads two DataSources behind one interface and one contract test, pick one per environment in the composition root from validated config, keep one Repository and visibility predicate, and never fall back between them.
+```
+
+```rule
+id: ARCH-WEB-APP-DS-LIVE-01
+statement: A live DataSource for publisher-paced content MUST read through `use cache` with an explicit `cacheLife` chosen for how fast that content changes (and a `cacheTag` when the app offers a manual refresh), MUST read only the slice a page needs (for example one subject, paginated through to the end, rather than the whole catalogue per request), MUST validate every response with the same schemas as the snapshot, and MUST surface an API failure as a typed error, never as an empty list.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [executor, reviewer]
+violation_message: Violates ARCH-WEB-APP-DS-LIVE-01 — Read live publisher-paced content through `use cache` with an explicit `cacheLife` (and a tag for manual refresh), fetch only the slice a page needs, validate responses with the snapshot's schemas, and surface failures as typed errors, not empty lists.
+```
+
+An empty list on failure is the dangerous case: a bank that silently shows "0 questions" during an API
+outage looks like data. The cache lifetime is a product decision (how stale may dev be?), recorded in the
+project profile. Server-only reads with `use cache` follow `PLAT-WEB-NEXT-DATA-USECACHE-01`: the subject
+or page is an argument, never read from cookies inside the cached scope.
+
+What the first live source (ampm-teacher, Next 16.3.4) needed beyond the two rules:
+
+- **Counts are not a slice.** A picker that shows a count per subject reads each subject with a page size
+  of one and takes the total from the page metadata; it never reads the records to count them. The count
+  is then the raw total (hidden records included), so label it as such or count after the visibility
+  predicate on the subject the page does read.
+- **Small reference entities may be read whole.** An entity the API cannot filter by the slice key
+  (curriculum nodes, prescribed texts) is read whole, paginated, cached with the same profile. Record which
+  entities this applies to in the project profile.
+- **One DataSource, per-entity readers.** When the Repository needs several entities together, build one
+  DataSource from per-entity reader functions (each validated, paginated, typed errors) rather than one
+  DataSource per entity.
+- **Errors cross `use cache` as copies.** An error thrown inside a cached function reaches the caller as a
+  plain copy, so `instanceof` on the typed error class fails. Carry the error kind in a field that survives
+  serialisation (`name`, `code` or a prefixed message) and map on that, not on the class.
+- **Cached functions take data, not functions.** A cached function's arguments must be serialisable, so it
+  cannot take an injected `fetch`. Pass the base address as a string, use the global `fetch`, and stub it in
+  tests (`vi.stubGlobal`). `use cache` is inert under vitest: prove cache hits and that failures are not
+  cached against the running dev server.
+- **`cacheLife` needs `expire > revalidate`.** "Cached up to five minutes" is `revalidate: 300, expire: 301`.
+- **Cache Components is app-wide.** `use cache` needs `cacheComponents: true` in the shared `next.config`,
+  so the snapshot environment's rendering changes too (partial prerendering, per-request reads, a
+  `loading.tsx`). Check every route in both environments for the "uncached data during prerendering"
+  message and give each uncached read a Suspense boundary.
+
+```rule
+id: ARCH-WEB-APP-DS-SNAPSHOT-03
+statement: A snapshot MUST be typed against the API contract and validated with the same schemas three times: by the build step before it writes, by a check that runs in the build before `next build` and fails it on any mismatch, and by the DataSource when it loads; a record that fails MUST be reported by file and id, never dropped or cast.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [executor, reviewer, ci]
+violation_message: Violates ARCH-WEB-APP-DS-SNAPSHOT-03 — Type the snapshot against the API contract and validate it with the same schemas when writing, in a build check that fails the build, and on load; report a failing record by file and id.
+```
+
+"Typed against the contract" means the schema's output type is checked against the contract's published
+TypeScript types where the contract ships them (`satisfies z.ZodType<ContractQuestion>`, or a type-level
+equality test), and otherwise the schema module names the contract version it mirrors and `meta.json`
+records the version the API reported. A field the app does not use is left out of the schema, not typed
+as `unknown`. The schema accepts what the contract allows, including records the app must not show
+(deleted, unpublished, flagged); hiding them is the Repository's job, not the parser's
+(`ARCH-WEB-APP-REP-VISIBLE-01`). Validating only on load turns a contract change into an error on the first
+request after deploy; validating in the build turns it into a failed build that nobody deploys. The build
+check is the same parser over the files, run as a script or a test in the image build and in CI
+(`ARCH-WEB-APP-DS-MALFORMED-01` applies to every record).
+
 ## Error handling
 
 Provider failures (a rejected `fetch`, a Firestore `FirebaseError`, a callable's
@@ -361,3 +495,7 @@ per composition, not once per component render.
 - A `server` DataSource importable from a Client Component
 - A `static-export` DataSource with no access-rules test
 - A DataSource with no fake, or a fake that does not pass the contract tests
+- A page that reads `snapshot/*.json` itself, or a snapshot copied into `public/`
+- A snapshot file read with `JSON.parse(...) as Question[]`
+- A snapshot that is only validated when the first request loads it
+- A live API call used when the snapshot lacks a record

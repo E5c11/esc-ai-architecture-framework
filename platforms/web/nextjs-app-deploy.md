@@ -109,3 +109,65 @@ the subdomain via domain mapping, verify domain ownership once, and let the
 managed certificate handle the rest. Don't hardcode a specific project's
 literal domain into shared tooling or CI config — treat it as an
 environment-specific value.
+
+## Behind Cloudflare
+
+A Cloud Run service on a custom domain with Cloudflare proxying it (orange cloud). Setup: create
+the domain mapping with the DNS record **DNS only** (grey cloud) until Google has issued the
+certificate, then switch it to proxied, with the SSL mode **Full (strict)**. Google renews the
+certificate behind the proxy.
+
+### Client IP
+
+```rule
+id: PLAT-WEB-NEXT-APP-DEPLOY-CFIP-01
+statement: The app MUST read the client IP from `CF-Connecting-IP` only when the origin accepts requests from Cloudflare alone (verified per request, for example by a secret header a Cloudflare rule adds and the proxy checks, or by a load balancer that admits only Cloudflare's ranges), and MUST NOT treat `CF-Connecting-IP`, `X-Forwarded-For` or `X-Real-IP` as trustworthy otherwise.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates PLAT-WEB-NEXT-APP-DEPLOY-CFIP-01 — The app MUST read the client IP from `CF-Connecting-IP` only when the origin accepts requests from Cloudflare alone (verified per request, for example by a secret header a Cloudflare rule adds and the proxy checks, or by a load balancer that admits only Cloudflare's ranges), and MUST NOT treat `CF-Connecting-IP`, `X-Forwarded-For` or `X-Real-IP` as trustworthy otherwise.
+```
+
+Proxying the DNS record does not close the origin. The service's `run.app` address (unless
+deployed with the default URL disabled) and Google's domain-mapping front end both answer
+anyone who sends the right `Host` header, with any `CF-Connecting-IP` they like. Cloud Run's
+ingress setting cannot admit Cloudflare's IP ranges by itself; that takes an external load
+balancer with a security policy. Without one of these, use the IP only where spoofing it costs
+nothing (logs, a soft limit) and rely on the edge rule and the concurrency cap
+(`PLAT-WEB-NEXT-APP-RATE-01`). In `X-Forwarded-For`, only the entries appended by your own proxies
+are trustworthy; the leftmost is whatever the client sent.
+
+Behind Cloud Run, `request.url` in the proxy and in Route Handlers can carry the server's bind
+address (`0.0.0.0:8080`) rather than the public host. Build redirect URLs from the `Host` header,
+and validate the scheme from `X-Forwarded-Proto` against `http`/`https`.
+
+### Caching
+
+```rule
+id: PLAT-WEB-NEXT-APP-DEPLOY-CACHE-01
+statement: Every response that depends on the session or on the request body (an authenticated page, a file generated for the caller) MUST carry `Cache-Control: private, no-store`, set by the Route Handler itself for generated files, and no CDN cache rule (such as "cache everything") MAY cover an authenticated path.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [executor, reviewer]
+violation_message: Violates PLAT-WEB-NEXT-APP-DEPLOY-CACHE-01 — Every response that depends on the session or on the request body (an authenticated page, a file generated for the caller) MUST carry `Cache-Control: private, no-store`, set by the Route Handler itself for generated files, and no CDN cache rule (such as "cache everything") MAY cover an authenticated path.
+```
+
+- **Generated files.** Cloudflare caches some file extensions by default, PDF among them, on
+  `GET`; a `GET /api/report.pdf?id=...` generated for one user can be served to the next unless
+  the origin says `private, no-store`. A `POST` is not cached, but set the header anyway so a later
+  move to `GET` stays safe. Send `Content-Type`, `Content-Disposition: attachment; filename="..."`
+  with a sanitised name, and `X-Content-Type-Options: nosniff`.
+- **Authenticated pages.** Next.js 16.3 sends `private, no-cache, no-store, max-age=0,
+  must-revalidate` for a page rendered per request, but `s-maxage=<seconds>` for a prerendered one.
+  A protected page that never reads the session (gated only by the proxy) can be prerendered and
+  sent with `s-maxage`, which a cache rule would then store. Reading the session in the page
+  (`PLAT-WEB-NEXT-MW-01`) also makes it dynamic. Exclude signed-in paths and `/api/*` from any
+  Cloudflare cache rule.
+- **Check it live.** `curl -sI` the page and the file through Cloudflare: `cf-cache-status` must be
+  `DYNAMIC` or `BYPASS`, never `HIT`, and `cache-control` must be as above.
+
+## Changes
+
+- 2026-11-24: added "Behind Cloudflare" (`PLAT-WEB-NEXT-APP-DEPLOY-CFIP-01`, `PLAT-WEB-NEXT-APP-DEPLOY-CACHE-01`). Rate limiting and input limits for expensive Route Handlers are in `PLAT-WEB-NEXT-APP`.

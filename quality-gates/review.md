@@ -5,7 +5,7 @@ layer: quality-gates
 platform: [all]
 architecture: [all]
 requires: [CORE-DI, CORE-COUPLING, CORE-ERROR, CORE-NAMING, CORE-SSOT]
-related: [QG-TESTING, BUILD-COVERAGE, BUILD-STATIC-ANALYSIS]
+related: [QG-TESTING, BUILD-COVERAGE, BUILD-STATIC-ANALYSIS, QG-WEB-APP-REVIEW-CHECKLIST]
 tags: [review, checklist, pre-merge, code-review, enforcement]
 status: active
 ---
@@ -165,6 +165,13 @@ The earlier a violation is caught, the cheaper it is to fix.
 - [ ] Icon-only interactive elements have `aria-label` (PLAT-WEB-A11Y-ARIA-01)
 - [ ] One `<h1>` per page; no skipped heading levels (PLAT-WEB-A11Y-HEADING-01)
 - [ ] Focus ring not removed without replacement (PLAT-WEB-A11Y-FOCUS-01)
+
+---
+
+## Web — Web App (ARCH-WEB-APP)
+
+Use `QG-WEB-APP-REVIEW-CHECKLIST` in addition to the universal checks for a
+Next.js server-runtime web app.
 
 ---
 

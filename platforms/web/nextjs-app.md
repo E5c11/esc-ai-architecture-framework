@@ -161,8 +161,86 @@ Handler/Server Action" — and both follow the same error-mapping and
 revalidation rules above; the choice is about the calling convention, not
 the internal logic.
 
+## Expensive Route Handlers
+
+A Route Handler that does heavy work per request (renders a PDF, resizes images, calls a paid
+API) turns every request into cost, and on an autoscaling host into instances. Two limits apply:
+how much one request may ask for, and how many requests get through.
+
+Next.js 16.3 puts no size limit on a Route Handler's body: `request.json()` reads all of it.
+`serverActions.bodySizeLimit` (1 MB by default) covers Server Actions only, and
+`experimental.proxyClientMaxBodySize` only bounds the copy buffered for the proxy, truncating
+rather than rejecting. The host and the CDN cap bodies too, far above what a JSON request needs.
+
+```rule
+id: PLAT-WEB-NEXT-APP-LIMIT-01
+statement: An expensive Route Handler MUST check access first, MUST reject a body larger than a declared byte limit with 413 before parsing it (the `Content-Length` header and a capped read, since the header can be absent or wrong), and MUST parse the body with a schema that caps every list length, string length and number range that drives the work.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [executor, reviewer]
+violation_message: Violates PLAT-WEB-NEXT-APP-LIMIT-01 — An expensive Route Handler MUST check access first, MUST reject a body larger than a declared byte limit with 413 before parsing it (the `Content-Length` header and a capped read, since the header can be absent or wrong), and MUST parse the body with a schema that caps every list length, string length and number range that drives the work.
+```
+
+```typescript
+// Reads at most maxBytes; never buffers an oversized body.
+export async function readJsonCapped(request: Request, maxBytes: number): Promise<{ ok: true; body: unknown } | { ok: false; status: 400 | 413 }> {
+  if (Number(request.headers.get('content-length') ?? 0) > maxBytes) return { ok: false, status: 413 };
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: false, status: 400 };
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) { await reader.cancel(); return { ok: false, status: 413 }; }
+    chunks.push(value);
+  }
+  try { return { ok: true, body: JSON.parse(Buffer.concat(chunks).toString('utf8')) }; }
+  catch { return { ok: false, status: 400 }; }
+}
+```
+
+The schema limits matter more than the byte limit: a hundred ids fit in a few kilobytes and can
+still ask for a hundred renders. Content the handler prints comes from the server's own data, looked up by
+id, never from the request body. For PDFs, `PLAT-WEB-PDF-INPUT-01` (`platforms/web/server-pdf.md`) states the request's
+shape; this rule adds the byte limit and applies to any expensive handler.
+
+```rule
+id: PLAT-WEB-NEXT-APP-RATE-01
+statement: An expensive Route Handler MUST be rate limited in front of the app (a CDN or WAF rule scoped to its path and method, counted per client) and SHOULD also cap its concurrent work inside each instance; an in-process limit MUST be treated as a per-instance backstop, never as the quota.
+type: hard
+scope: performance
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates PLAT-WEB-NEXT-APP-RATE-01 — An expensive Route Handler MUST be rate limited in front of the app (a CDN or WAF rule scoped to its path and method, counted per client) and SHOULD also cap its concurrent work inside each instance; an in-process limit MUST be treated as a per-instance backstop, never as the quota.
+```
+
+- **First line: the edge.** Behind Cloudflare, a rate-limiting rule on `POST /api/<route>` counted
+  per IP, with a block or challenge action. It stops traffic before it starts an instance, and its
+  count is shared across every instance. Which periods, counts and number of rules are available
+  depends on the Cloudflare plan; record the chosen numbers as a project value (`platforms/web/README.md`).
+- **Fallback: in-process.** A counter in a `Map` keyed by client IP, and a semaphore that caps how
+  many renders run at once. On a multi-instance, scale-to-zero host (Cloud Run) this is weak, and
+  should be described as such: each instance counts alone, so the real limit is the per-instance
+  limit times the number of instances, up to the service's maximum; requests from one client
+  spread across instances, so each sees only part of them; and a new or restarted instance starts
+  at zero. The concurrency cap is the useful half: it bounds CPU and memory per instance whatever
+  the IP. Bound the total with the host's maximum instance count, and set the host's per-instance
+  request concurrency low for CPU-bound work.
+- **A real quota needs a shared store** (Redis, a database counter). Add one only when a per-user
+  quota is a product requirement; a CDN rule plus an instance cap covers abuse.
+- The client IP used as a key comes from the rules in `PLAT-WEB-NEXT-APP-DEPLOY` ("Behind
+  Cloudflare"); an unverifiable IP makes a per-IP count spoofable, which leaves only the
+  concurrency cap.
+
 ## Testing
 
 See `QG-WEB-TESTING` for the full pattern — call the Server Action directly
 as an async function and assert on its `Outcome`, don't mount a form to
 test it.
+
+## Changes
+
+- 2026-11-24: added "Expensive Route Handlers" (`PLAT-WEB-NEXT-APP-LIMIT-01`, `PLAT-WEB-NEXT-APP-RATE-01`).

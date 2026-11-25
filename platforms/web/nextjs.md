@@ -23,11 +23,14 @@ not repeat either architecture's layering decisions.
 
 Next.js changes its caching, request and file conventions between major versions, so
 the guidance in `PLAT-WEB-NEXT` and its siblings is written against one version line.
-Versions checked against the upstream registries and documentation on **2026-10-18**:
+Registry versions looked up on **2026-10-18**; the Next.js claims in `PLAT-WEB-NEXT`,
+`PLAT-WEB-NEXT-APP`, `PLAT-WEB-NEXT-APP-DEPLOY` and `PLAT-WEB-STAFF-SESSION` were re-checked
+on **2026-11-24** against the installed **16.3.4** package (types, source and its bundled
+`dist/docs`) and the published 16.4.6:
 
 | Package | Version line | Notes |
 |---|---|---|
-| `next` | **16.x** (16.4.2 at the check) | Needs Node.js 20.9 or later and TypeScript 5.1 or later. Turbopack is the default bundler for `dev` and `build` |
+| `next` | **16.x**, guidance valid from **16.3.0** (16.4.2 was the newest at the 2026-10-18 lookup; 16.4.6 on 2026-11-24) | Needs Node.js 20.9 or later and TypeScript 5.1 or later. Turbopack is the default bundler for `dev` and `build`. Below 16.3: the `error.tsx` `retry` prop, `catchError` and `partialPrefetching` are unstable or absent |
 | `react`, `react-dom` | **19.x** (19.3.1 at the check) | The App Router uses a React release that includes 19.2 features (`useEffectEvent`, `Activity`, `ViewTransition`) |
 | `tailwindcss` | **4.x** (4.3.3 at the check) | CSS-first configuration; see `PLAT-WEB-DS-THEME` |
 | `firebase` (JS SDK) | **13.x** (13.0.0 at the check) | The modular SDK |
@@ -46,6 +49,11 @@ run the framework's upgrade codemod, get the suite green, commit; adopt a new fe
 afterwards, in its own change. Where a rule in this framework names a version-specific
 file or flag (`proxy.ts`, `cacheComponents`), it says which versions it applies to; on
 an older version, use the older name.
+
+APIs that exist only from 16.4 (none of this guidance depends on them): the `prefetch` and
+`navigation` functions (renamed from their `unstable_` canary names), the `ensureStatic` segment
+option, and `next analyze export`. A project pinned to 16.3 does not use them; adopting them is
+an upgrade step under `PLAT-WEB-NEXT-VERSION-01`.
 
 ## File-based routing
 
@@ -150,22 +158,30 @@ edge runtime keeps `middleware`. A static export has neither (`PLAT-WEB-NEXT-STA
 
 ```rule
 id: PLAT-WEB-NEXT-MW-01
-statement: In the `server` runtime, an auth/session check that gates an entire app or route group MUST live in `proxy.ts` (`middleware.ts` before Next.js 16), evaluated before any Server Component in that group renders — never duplicated as a per-page guard.
+statement: In the `server` runtime, access MUST be enforced where protected data is read or changed — every protected Server Component, Server Function and Route Handler calls one server-only session helper (the data access layer) — and MUST NOT rest on a client-side guard component; `proxy.ts` (`middleware.ts` before Next.js 16) MAY add an optimistic check for a whole route group that only reads the session cookie and redirects or answers 401, and MUST NOT be the only check.
 type: hard
 scope: structure
+evidence: exercised
 enforced_by: [reviewer]
-violation_message: Violates PLAT-WEB-NEXT-MW-01 — gate the route group in `proxy.ts` (`middleware.ts` before Next.js 16), not with a per-page guard component.
+violation_message: Violates PLAT-WEB-NEXT-MW-01 — In the `server` runtime, access MUST be enforced where protected data is read or changed — every protected Server Component, Server Function and Route Handler calls one server-only session helper (the data access layer) — and MUST NOT rest on a client-side guard component; `proxy.ts` (`middleware.ts` before Next.js 16) MAY add an optimistic check for a whole route group that only reads the session cookie and redirects or answers 401, and MUST NOT be the only check.
 ```
 
-This is the mechanical fact `ARCH-WEB-APP`'s "Auth enforcement:
-`proxy.ts`, not a per-page guard component" decision rests on — see that
-doc's overview for *why* a single upfront check is the right shape for this
-architecture; this doc only establishes *which file* Next.js runs and *when*.
+Why both, and which one counts: the proxy runs before routing and is a good place for one
+redirect to sign-in, but it is coverage by matcher. Server Functions are POSTs to the page that
+uses them, not routes of their own, so a matcher that skips a path also skips the actions on it,
+and a matcher change or a moved action silently removes the check (the warning in the 16.3
+`proxy` reference). The proxy also runs on prefetches, so it reads the cookie and nothing else:
+no database or backend call. The check that holds is the one next to the data
+(`PLAT-WEB-STAFF-SESSION-VERIFY-01` defines it for staff sessions). What stays wrong is the
+`web-spa` shape: a client `AuthGuard` that hides a page while the server still serves its data.
 
 ```typescript
-// proxy.ts
-export function proxy(request: Request) {
-  // verify the session; redirect or respond when it is missing
+// proxy.ts: optimistic, cookie only
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function proxy(request: NextRequest) {
+  if (hasSessionCookie(request.cookies)) return NextResponse.next();   // opens or checks the cookie; no I/O
+  return NextResponse.redirect(new URL('/sign-in', request.url));
 }
 
 export const config = {
@@ -173,10 +189,17 @@ export const config = {
 };
 ```
 
-A `matcher` scopes the proxy to the routes that actually need the check — running it
-on every request (including static assets) is unnecessary overhead. Confirm the exact
-`proxy` export and `config` shape against the file-convention reference for the pinned
-version.
+A `matcher` scopes the proxy to the routes that need it; running it on every request
+(including static assets) is unnecessary overhead. Behind a reverse proxy `request.url` can
+carry the server's bind address, so build redirect URLs from the forwarded host
+(`PLAT-WEB-NEXT-APP-DEPLOY`).
+
+The proxy can be unit tested. `next/experimental/testing/server` exports a matcher check and
+response helpers (`getRedirectUrl`, `isRewrite`, `getRewrittenUrl`); call `proxy(new NextRequest(url))`
+directly and assert on the response. In 16.3.4 and 16.4.6 the matcher check is exported as
+`unstable_doesMiddlewareMatch`; the bundled docs of both call it `unstable_doesProxyMatch`, which
+neither package exports. How these tests combine with an E2E test of the gated flow is
+`QG-WEB-TESTING`'s (`quality-gates/web-testing.md`).
 
 ## Request APIs are asynchronous
 
@@ -214,17 +237,20 @@ confusing way; with it, the build fails with a clear message. This is the mechan
 
 ```rule
 id: PLAT-WEB-NEXT-BOUNDARY-01
-statement: Each route group MUST have an `error.tsx` (a Client Component receiving `error` and `retry`), a segment that suspends MUST have a `loading.tsx` or an explicit `<Suspense>` fallback, a segment that calls `notFound()` MUST have a `not-found.tsx`, and the root MUST have a `global-error.tsx` that defines its own `<html>` and `<body>`.
+statement: Each route group MUST have an `error.tsx` (a Client Component receiving `error` and `retry`, and recovering with `retry`), a segment that suspends MUST have a `loading.tsx` or an explicit `<Suspense>` fallback, a segment that calls `notFound()` MUST have a `not-found.tsx`, and the root MUST have a `global-error.tsx` that defines its own `<html>` and `<body>`.
 type: hard
 scope: error-handling
 enforced_by: [reviewer]
-violation_message: Violates PLAT-WEB-NEXT-BOUNDARY-01 — Each route group MUST have an `error.tsx` (a Client Component receiving `error` and `retry`), a segment that suspends MUST have a `loading.tsx` or an explicit `<Suspense>` fallback, a segment that calls `notFound()` MUST have a `not-found.tsx`, and the root MUST have a `global-error.tsx` that defines its own `<html>` and `<body>`.
+violation_message: Violates PLAT-WEB-NEXT-BOUNDARY-01 — Each route group MUST have an `error.tsx` (a Client Component receiving `error` and `retry`, and recovering with `retry`), a segment that suspends MUST have a `loading.tsx` or an explicit `<Suspense>` fallback, a segment that calls `notFound()` MUST have a `not-found.tsx`, and the root MUST have a `global-error.tsx` that defines its own `<html>` and `<body>`.
 ```
 
 `error.tsx` catches uncaught exceptions below it, so it is the implementation of
 `ARCH-WEB-APP-EFLOW-BOUNDARY-01`: report the error once through the injected reporter,
-show a recoverable screen, and call `retry` to re-render the segment (older Next.js
-versions named this prop `reset`). It does not catch errors in event handlers or
+show a recoverable screen, and call `retry` to recover. Next.js 16.3 passes both `retry` and
+`reset`: `retry` refreshes the router and re-renders the segment, so it fetches the data again;
+`reset` only clears the boundary's state and re-renders without fetching, which usually throws the
+same error again. Use `reset` only for a client-only failure that a re-render fixes. `retry` is
+stable from 16.3 (`unstable_retry` in 16.2); before 16.2 there is only `reset`. It does not catch errors in event handlers or
 asynchronous code, which is why expected failures are returned as outcomes
 (`PLAT-WEB-RP-BOUNDARY-01`). `catchError` from `next/error` makes a boundary for a
 component-level region, such as a chart panel.
@@ -266,3 +292,8 @@ violation_message: Violates PLAT-WEB-NEXT-LINT-01 — Linting MUST run as its ow
 Next.js 16 removed `next lint`, and `next build` no longer lints. A pipeline that relied
 on the build to lint now lints nothing, and passes. The type-check still runs in
 `next build` (`PLAT-WEB-NEXT-APP-DEPLOY-BUILD-01`).
+
+## Changes
+
+- 2026-11-24: `PLAT-WEB-NEXT-MW-01` corrected. It required the proxy to be the one auth check and forbade per-page checks, which contradicted `PLAT-WEB-STAFF-SESSION-VERIFY-01` and Next.js 16's own guidance; the proxy is now an optional optimistic gate and the check next to the data is the one that holds. Marked `unproven`.
+- 2026-11-24: `PLAT-WEB-NEXT-BOUNDARY-01` prose: `reset` was not renamed to `retry`; 16.3 passes both and they differ. Version table states 16.3.0 as the minimum the guidance was checked against and lists the 16.4-only APIs. Proxy unit testing documented (it was treated as E2E-only).

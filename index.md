@@ -1,6 +1,6 @@
 # Framework Document Index
 
-*Generated 2026-10-31 — 137 documents*
+*Generated 2026-11-25 — 147 documents*
 
 ## core/
 
@@ -32,9 +32,12 @@
 | `ARCH-BE-DATASOURCE` | rules | `architectures/backend-service/datasource.md` |  |  |
 | `ARCH-BE-ENTITY` | rules | `architectures/backend-service/entity.md` |  |  |
 | `ARCH-BE-ERROR` | rules | `architectures/backend-service/error-flow.md` |  |  |
+| `ARCH-BE-INGEST` | rules | `architectures/backend-service/ingestion.md` |  | 0 / 5 |
 | `ARCH-BE-PAGINATION` | rules | `architectures/backend-service/pagination.md` |  |  |
 | `ARCH-BE-PUBLISHING` | rules | `architectures/backend-service/publishing.md` |  |  |
+| `ARCH-BE-READ-VIEWS` | rules | `architectures/backend-service/read-views.md` |  | 0 / 8 |
 | `ARCH-BE-SERVICE` | rules | `architectures/backend-service/service.md` |  |  |
+| `ARCH-BE-STARTUP-TASKS` | rules | `architectures/backend-service/startup-tasks.md` |  | 0 / 5 |
 | `ARCH-PC` | architecture | `architectures/pragmatic-clean/overview.md` |  |  |
 | `ARCH-PC-APP-VM` | guide | `architectures/pragmatic-clean/app-viewmodel.md` | ⚠ stub |  |
 | `ARCH-PC-COMPOSITION` | guide | `architectures/pragmatic-clean/composition-root.md` |  |  |
@@ -61,18 +64,19 @@
 | `ARCH-PY-USECASE` | rules | `architectures/python-app/usecase.md` |  |  |
 | `ARCH-WEB` | overview | `architectures/web-spa/overview.md` |  |  |
 | `ARCH-WEB-APP` | overview | `architectures/web-app/overview.md` |  | 13 / 2 |
+| `ARCH-WEB-APP-ANALYTICS` | rules | `architectures/web-app/analytics.md` |  | 0 / 10 |
 | `ARCH-WEB-APP-COMPONENT` | guide | `architectures/web-app/component.md` |  | 5 / 3 |
 | `ARCH-WEB-APP-COMPOSITION` | rules | `architectures/web-app/composition.md` |  | 7 / 2 |
-| `ARCH-WEB-APP-DATASOURCE` | guide | `architectures/web-app/datasource.md` |  | 13 / 3 |
+| `ARCH-WEB-APP-DATASOURCE` | guide | `architectures/web-app/datasource.md` |  | 18 / 3 |
 | `ARCH-WEB-APP-DOMAIN` | rules | `architectures/web-app/domain.md` |  | 4 / 5 |
 | `ARCH-WEB-APP-ERR-CLASSES` | guide | `architectures/web-app/error-classes.md` |  | 3 / 1 |
 | `ARCH-WEB-APP-ERR-FLOW` | guide | `architectures/web-app/error-flow.md` |  | 7 / 1 |
-| `ARCH-WEB-APP-FEATURE-STRUCTURE` | guide | `architectures/web-app/feature-structure.md` |  | 6 / 4 |
+| `ARCH-WEB-APP-FEATURE-STRUCTURE` | guide | `architectures/web-app/feature-structure.md` |  | 9 / 4 |
 | `ARCH-WEB-APP-HOOK` | guide | `architectures/web-app/hook.md` |  | 8 / 3 |
 | `ARCH-WEB-APP-LAYERS` | overview | `architectures/web-app/layers.md` |  |  |
-| `ARCH-WEB-APP-MODULES` | rules | `architectures/web-app/modules.md` |  | 5 / 3 |
+| `ARCH-WEB-APP-MODULES` | rules | `architectures/web-app/modules.md` |  | 6 / 3 |
 | `ARCH-WEB-APP-OBS` | rules | `architectures/web-app/observability.md` |  | 1 / 3 |
-| `ARCH-WEB-APP-REPOSITORY` | guide | `architectures/web-app/repository.md` |  | 0 / 3 |
+| `ARCH-WEB-APP-REPOSITORY` | guide | `architectures/web-app/repository.md` |  | 1 / 3 |
 | `ARCH-WEB-APP-USECASE` | guide | `architectures/web-app/usecase.md` |  | 6 / 3 |
 | `ARCH-WEB-COMPONENTS` | rules | `architectures/web-spa/components.md` |  |  |
 | `ARCH-WEB-CONTENT` | overview | `architectures/web-content/overview.md` |  |  |
@@ -81,6 +85,7 @@
 
 | ID | Type | Path | Status | Rules exercised / unproven |
 |---|---|---|---|---|
+| `PLAT-BE-AUTHZ` | guide | `platforms/backend/authorization.md` |  | 0 / 7 |
 | `PLAT-BE-JPA` | guide | `platforms/backend/jpa.md` |  |  |
 | `PLAT-BE-SECURITY` | guide | `platforms/backend/security.md` |  |  |
 | `PLAT-BE-SPRING` | guide | `platforms/backend/spring.md` |  |  |
@@ -128,16 +133,20 @@
 | `PLAT-WEB-FORMS` | guide | `platforms/web/forms.md` |  |  |
 | `PLAT-WEB-HTTP` | guide | `platforms/web/http-client.md` |  |  |
 | `PLAT-WEB-HTTP-BROWSER` | guide | `platforms/web/http-browser.md` |  | 13 / 0 |
-| `PLAT-WEB-NEXT` | guide | `platforms/web/nextjs.md` |  |  |
-| `PLAT-WEB-NEXT-APP` | guide | `platforms/web/nextjs-app.md` |  |  |
-| `PLAT-WEB-NEXT-APP-DEPLOY` | guide | `platforms/web/nextjs-app-deploy.md` |  |  |
-| `PLAT-WEB-NEXT-DATA` | guide | `platforms/web/nextjs-data.md` |  |  |
+| `PLAT-WEB-NEXT` | guide | `platforms/web/nextjs.md` |  | 1 / 0 |
+| `PLAT-WEB-NEXT-APP` | guide | `platforms/web/nextjs-app.md` |  | 2 / 0 |
+| `PLAT-WEB-NEXT-APP-DEPLOY` | guide | `platforms/web/nextjs-app-deploy.md` |  | 2 / 0 |
+| `PLAT-WEB-NEXT-DATA` | guide | `platforms/web/nextjs-data.md` |  | 0 / 1 |
 | `PLAT-WEB-NEXT-FIREBASE` | guide | `platforms/web/firebase-next.md` |  |  |
 | `PLAT-WEB-NEXT-STATIC` | guide | `platforms/web/nextjs-static.md` |  |  |
+| `PLAT-WEB-PDF` | guide | `platforms/web/server-pdf.md` |  | 8 / 1 |
 | `PLAT-WEB-REACT` | guide | `platforms/web/react-typescript.md` |  |  |
 | `PLAT-WEB-REACT-PATTERNS` | guide | `platforms/web/react-patterns.md` |  |  |
-| `PLAT-WEB-STATE` | guide | `platforms/web/state.md` |  |  |
+| `PLAT-WEB-STAFF-SESSION` | guide | `platforms/web/staff-session.md` |  | 1 / 8 |
+| `PLAT-WEB-STATE` | guide | `platforms/web/state.md` |  | 4 / 0 |
 | `PLAT-WEB-STYLING` | guide | `platforms/web/styling.md` |  |  |
+| `PLAT-WEB-URL-STATE` | guide | `platforms/web/url-state.md` |  | 0 / 6 |
+| `PLAT-WEB-VISITOR-SESSION` | guide | `platforms/web/visitor-session.md` |  | 5 / 2 |
 
 ## build/
 
@@ -157,7 +166,8 @@
 | `QG-MOB-NATIVE` | guide | `quality-gates/mobile-native-tests.md` |  |  |
 | `QG-REVIEW` | guide | `quality-gates/review.md` |  |  |
 | `QG-TESTING` | guide | `quality-gates/testing.md` |  |  |
-| `QG-WEB-TESTING` | guide | `quality-gates/web-testing.md` |  |  |
+| `QG-WEB-APP-REVIEW-CHECKLIST` | guide | `quality-gates/web-app-review-checklist.md` |  |  |
+| `QG-WEB-TESTING` | guide | `quality-gates/web-testing.md` |  | 5 / 1 |
 
 ## feature-orchestrators/
 

@@ -20,7 +20,7 @@ requires:
   - PLAT-WEB-DS-ICONS
   - PLAT-WEB-A11Y
   - QG-WEB-TESTING
-related: [QG-REVIEW, ORCH-WEB-FEAT, PLAT-WEB-NEXT-APP, PLAT-WEB-NEXT-DATA, PLAT-WEB-NEXT-STATIC, PLAT-WEB-NEXT-FIREBASE, PLAT-WEB-HTTP, PLAT-WEB-HTTP-BROWSER]
+related: [QG-REVIEW, ORCH-WEB-FEAT, PLAT-WEB-NEXT-APP, PLAT-WEB-NEXT-DATA, PLAT-WEB-NEXT-STATIC, PLAT-WEB-NEXT-FIREBASE, PLAT-WEB-HTTP, PLAT-WEB-HTTP-BROWSER, PLAT-WEB-PDF]
 tags: [web, feature, nextjs, layers, datasource, usecase, hook, orchestrator, static-export, server]
 status: active
 ---
@@ -50,6 +50,14 @@ shape `ORCH-WEB-FEAT` uses for `web-spa`, restated for `ARCH-WEB-APP`'s layers.
    neither on the first pass.
 4. Check the framework versions the project records (`PLAT-WEB-NEXT-VERSION-01`). Do not change them in
    this task.
+5. If the app does not yet have the feature layout (it has `lib/`, a top-level `components/`, or components
+   and actions colocated in `app/`), move it first with the recipe in `ARCH-WEB-APP-FEATURE-STRUCTURE`
+   ("Moving an existing app into this layout", `ARCH-WEB-APP-FEAT-MIGRATE-01`), as its own task, before any
+   phase below adds code.
+6. Note which special cases apply, each with its own document: content copied from an API at build time
+   (`ARCH-WEB-APP-DS-SNAPSHOT-01` to `-03`, Phases 2–4), records the app must never show
+   (`ARCH-WEB-APP-REP-VISIBLE-01`, Phase 4), client state kept across visits (`PLAT-WEB-STATE-PERSIST-01` to
+   `-04`, Phase 6), a file generated on the server (`PLAT-WEB-PDF`, Phase 8).
 
 Phases run in order. After each, the Validation list must hold before the next starts; if the project
 has declared an architecture contract, run `esc-exec architecture check` at the end of Phases 2, 3, 6
@@ -125,15 +133,20 @@ Read: `ARCH-WEB-APP-DATASOURCE`, then the runtime's guides: `PLAT-WEB-HTTP` and 
    that fails parsing is an error naming the record (`ARCH-WEB-APP-DS-MALFORMED-01`).
 3. Translate provider errors once, in one function, using the table in `PLAT-WEB-NEXT-FIREBASE` for
    Firestore and callables (`ARCH-WEB-APP-ERR-MAP-01`). Rethrow an abort.
-4. **`server` runtime:** the DataSource is `server-only` (`ARCH-WEB-APP-COMPOSE-SPLIT-01`,
+4. **Build-time snapshot:** a `Snapshot{Entity}DataSource` over the snapshot directory from configuration;
+   the build step writes and validates the files, and a build check runs the same schemas before
+   `next build` (`ARCH-WEB-APP-DS-SNAPSHOT-01` to `-03`). There is no run-time API call for that content.
+5. **`server` runtime:** the DataSource is `server-only` (`ARCH-WEB-APP-COMPOSE-SPLIT-01`,
    `PLAT-WEB-NEXT-SERVERONLY-01`) and is called from a Server Action or Route Handler that returns an
    `Outcome` (`PLAT-WEB-NEXT-APP-THROW-01`); a mutating action invalidates what it changed
-   (`PLAT-WEB-NEXT-APP-REVALIDATE-01`).
-5. **`static-export` runtime:** no secrets (`ARCH-WEB-APP-RUNTIME-02`); write the security-rules tests
+   (`PLAT-WEB-NEXT-APP-REVALIDATE-01`). A protected action or handler checks the session itself
+   (`PLAT-WEB-NEXT-MW-01`); an expensive Route Handler bounds its input and is rate limited
+   (`PLAT-WEB-NEXT-APP-LIMIT-01`, `PLAT-WEB-NEXT-APP-RATE-01`).
+6. **`static-export` runtime:** no secrets (`ARCH-WEB-APP-RUNTIME-02`); write the security-rules tests
    for every read and write, with a case per role and a signed-out caller (`ARCH-WEB-APP-DS-RULES-01`,
    `PLAT-WEB-NEXT-FB-RULES-01`); a subscription starts only when called and is fully released
    (`ARCH-WEB-APP-DS-SUBSCRIBE-01`).
-6. **`static-export` runtime, own REST backend:** the DataSource calls only the shared executor and never
+7. **`static-export` runtime, own REST backend:** the DataSource calls only the shared executor and never
    handles a token (`PLAT-WEB-HTTP-BROWSER-LIB-01`, `PLAT-WEB-HTTP-BROWSER-AUTH-01`); the backend's error
    codes are named constants and map to `AppError` there (`PLAT-WEB-HTTP-BROWSER-ERR-01`). The first
    feature that signs a user in also builds the executor, session store and refresher in `data/`, with
@@ -161,7 +174,9 @@ Read: `ARCH-WEB-APP-USECASE`, `ARCH-WEB-APP-REPOSITORY`
    (`ARCH-WEB-APP-USECASE-01`) and contains logic that justifies it (`ARCH-WEB-APP-UC-LOGIC-01`).
    One operation each, named in the domain's language (`ARCH-WEB-APP-UC-SINGLE-01`).
 2. Introduce a Repository only when one entity is assembled from more than one DataSource
-   (`ARCH-WEB-APP-REPO-01`).
+   (`ARCH-WEB-APP-REPO-01`), or when the source holds records the app must never show (deleted,
+   unpublished, flagged): then the Repository applies one pure domain visibility predicate to every read,
+   by id included, and is the only holder of that DataSource (`ARCH-WEB-APP-REP-VISIBLE-01`).
 3. Pass time and anything ambient in as arguments (`ARCH-WEB-APP-DOM-PURE-01`); hold no state between
    calls (`ARCH-WEB-APP-UC-STATELESS-01`).
 4. State what a failed second write means (`ARCH-WEB-APP-UC-WRITE-01`); contain side effects
@@ -220,7 +235,11 @@ Read: `ARCH-WEB-APP-HOOK`, `PLAT-WEB-REACT`, `PLAT-WEB-REACT-PATTERNS`
    (`ARCH-WEB-APP-HOOK-RACE-01`); keep the full `AppError` and offer `retry`
    (`ARCH-WEB-APP-HOOK-ERROR-01`, `-02`).
 5. If the hook wraps a form submit, map a `validation` error into `setError` (`PLAT-WEB-FORMS-ERR-01`).
-6. **`server` runtime:** reach the server only through a Server Action or Route Handler
+6. If state must survive a reload (a draft, a preference), the hook reads a persisted store from
+   `data/` through `useSyncExternalStore` with a server snapshot equal to the deterministic default; the
+   store owns the key, the schema version, the migrations and the reset to the default
+   (`PLAT-WEB-STATE-PERSIST-01` to `-04`). No component touches `localStorage`.
+7. **`server` runtime:** reach the server only through a Server Action or Route Handler
    (`ARCH-WEB-APP-DEP-04`).
 
 ### Validation
@@ -289,6 +308,10 @@ Read: `ARCH-WEB-APP-FEATURE-STRUCTURE`, `PLAT-WEB-NEXT`
    deliberately (`PLAT-WEB-NEXT-DATA-SUSPENSE-01`, `-USECACHE-01`, `-TAG-01`).
 6. **`static-export` runtime:** a dynamic segment only for build-time values
    (`PLAT-WEB-NEXT-STATIC-ROUTES-01`).
+7. **`server` runtime, Route Handler:** `app/**/route.ts` holds segment config and one call to a handler
+   exported from the feature's `server.ts` (`ARCH-WEB-APP-FEAT-ROUTE-03`, `ARCH-WEB-APP-MOD-API-02`). A
+   generated PDF follows `PLAT-WEB-PDF`: ids in, content resolved on the server, the clearance predicate and
+   credit lines applied, fonts registered by the composition, limits declared.
 
 ### Validation
 
@@ -311,7 +334,11 @@ Read: `QG-WEB-TESTING`
    UseCases and Repositories against fakes; DataSources against their contract; Hooks in a test
    provider; presentational components with props.
 2. An `async` Server Component and any proxy-gated route are covered end to end
-   (`QG-WEB-TESTING-RSC-01`, `QG-WEB-TESTING-MW-01`).
+   (`QG-WEB-TESTING-RSC-01`, `QG-WEB-TESTING-MW-01`). The proxy's matcher and redirects can also be
+   unit tested with `next/experimental/testing/server` (`PLAT-WEB-NEXT`); `quality-gates/web-testing.md`
+   says which layer covers what. Every protected page, Server Function and Route Handler calls the
+   session helper itself, and has its no-session and no-permission tests
+   (`PLAT-WEB-NEXT-MW-01`, `PLAT-WEB-STAFF-SESSION-VERIFY-01`, `-TEST-01`).
 3. Run, in this order: type-check, lint (it is a separate step: `PLAT-WEB-NEXT-LINT-01`), the tests, the
    architecture check, then `next build` (`PLAT-WEB-NEXT-APP-DEPLOY-BUILD-01`).
 4. **`static-export` runtime:** after deploy, load and refresh every new route on the host, and confirm

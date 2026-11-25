@@ -6,8 +6,8 @@ platform: [web]
 architecture: [web-app]
 runtime: [server]
 requires: [PLAT-WEB-NEXT, PLAT-WEB-NEXT-APP, ARCH-WEB-APP-DATASOURCE]
-related: [PLAT-WEB-NEXT-STATIC, PLAT-WEB-HTTP, ARCH-WEB-APP-DOMAIN]
-tags: [nextjs, caching, cache-components, use-cache, cache-life, cache-tag, suspense, streaming, revalidation, server-runtime]
+related: [PLAT-WEB-NEXT-STATIC, PLAT-WEB-HTTP, ARCH-WEB-APP-DOMAIN, ARCH-WEB-APP-REPOSITORY, PLAT-WEB-PDF]
+tags: [nextjs, caching, cache-components, use-cache, cache-life, cache-tag, suspense, streaming, revalidation, server-runtime, build-time-data, snapshot]
 status: active
 ---
 
@@ -77,6 +77,32 @@ A read of an in-memory store finishes without any of those, so the route is prer
 store held at build time and that value is frozen into the page: it builds as `Static`, no error is raised,
 and after a write the page still shows the old data. Verified on Next.js 16.3 with an in-process store
 (not verified for a real database client). `connection()` marks the read as request-time.
+
+## Build-time data
+
+Content copied from an API while the app is built (`ARCH-WEB-APP-DS-SNAPSHOT-01` to `-03`) changes only
+with a new build, so it is neither request-time data nor data that needs revalidating.
+
+```rule
+id: PLAT-WEB-NEXT-DATA-BUILD-01
+statement: Data refreshed only by a build step MUST be read through its DataSource (behind its Repository), MUST NOT be tagged, revalidated or made request-time on its own account, and under Cache Components the Server Component code that reads it MUST either place the read in a `use cache` scope with `cacheLife('max')` or sit inside a `<Suspense>` boundary because something else in it is request-time.
+type: hard
+scope: behavior
+evidence: unproven
+enforced_by: [reviewer]
+violation_message: Violates PLAT-WEB-NEXT-DATA-BUILD-01 — Read build-time data through its DataSource and Repository; never tag, revalidate or force it request-time; under Cache Components put the read in `use cache` with `cacheLife('max')`, or inside `<Suspense>` when the component is request-time anyway.
+```
+
+Under Cache Components an `await readFile()` during rendering is uncached I/O and must be inside `use cache`
+or a `<Suspense>` boundary (the Next.js 16.3 caching guide). The documentation's own alternative, reading
+the file at module scope, is ruled out here by `ARCH-WEB-APP-COMPOSE-GLOBAL-01`; the DataSource's
+memoised load serves the same purpose per process. A page that also reads `searchParams` (a filtered list)
+is request-time already, and the read simply sits below its boundary. Under the previous model a page that
+reads the snapshot and nothing request-time is prerendered with the snapshot of its own build, which is
+correct, because the snapshot is taken before `next build`. A snapshot directory chosen by an environment
+value at run time (a fixture) does not reach such a prerendered page (`PLAT-WEB-NEXT-DATA-ENV-01`); run
+fixtures through their own build, or through pages that are request-time. Not yet verified on a running
+app under Cache Components.
 
 ## Caching
 
@@ -158,3 +184,4 @@ Server-only credentials stay server-side (`PLAT-WEB-NEXT-ENV-01`); this rule is 
 - `new Date()` in a Server Component with no deferral
 - `fetch` called inline in a page
 - A runtime setting read at build time and frozen into the output
+- A build-time snapshot given a cache tag, a revalidation path, or `connection()` of its own

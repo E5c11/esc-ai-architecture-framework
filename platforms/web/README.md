@@ -12,6 +12,18 @@ own architectural style in their project profile.
 - React
 - Next.js
 - Firebase Web SDK
+- `@react-pdf/renderer`, for PDFs generated on the server ([`server-pdf.md`](./server-pdf.md), `PLAT-WEB-PDF`)
+
+## Visitor sessions
+
+A public server-runtime app that gives unnamed visitors a backend identity and records their actions follows
+[`visitor-session.md`](./visitor-session.md) (`PLAT-WEB-VISITOR-SESSION`). Staff sign-in is [`staff-session.md`](./staff-session.md).
+
+## Persisted client state
+
+Client state kept in `localStorage` across visits (a draft, a preference) follows the "Persisted client
+state" section of [`state.md`](./state.md) (`PLAT-WEB-STATE-PERSIST-01` to `-04`), for SPAs and App Router
+Client Components alike.
 
 ## Document ID prefix: `PLAT-WEB-`
 
