@@ -1,6 +1,6 @@
 # Framework Document Index
 
-*Generated 2026-11-25 — 147 documents*
+*Generated 2026-11-26 — 147 documents*
 
 ## core/
 
