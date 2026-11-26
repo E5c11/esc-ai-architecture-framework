@@ -5,8 +5,8 @@ layer: platform
 platform: [mobile]
 architecture: [pragmatic-clean]
 requires: [ARCH-PC-USECASE, ARCH-PC-DI, PLAT-MOB-KOIN, PLAT-MOB-DATASTORE]
-related: [PLAT-MOB-KMP, PLAT-MOB-KMP-WEB, PLAT-MOB-KMP-IOS, PLAT-MOB-IOS-INTEROP]
-tags: [notifications, workmanager, scheduler, clockprovider, channels, kmp, background, ios]
+related: [PLAT-MOB-KMP, PLAT-MOB-KMP-WEB, PLAT-MOB-KMP-IOS, PLAT-MOB-IOS-INTEROP, PLAT-BE-PUSH, PLAT-MOB-FIREBASE]
+tags: [notifications, workmanager, scheduler, clockprovider, channels, kmp, background, ios, push, fcm, device-tokens, deep-links]
 status: active
 ---
 
@@ -161,6 +161,41 @@ simultaneously with low-priority ones, enforce priority inside the use case — 
 in the delivery layer.
 
 ---
+
+## Remote Push (Sent by the Backend)
+
+When the backend sends notifications to particular users (`PLAT-BE-PUSH`), the app owns the token
+and the display; the backend owns who gets what.
+
+```rule
+id: PLAT-MOB-NOTIF-TOKEN-01
+statement: The app MUST register its push token with the backend through an authenticated call after sign-in and whenever the platform issues a new one (Android `onNewToken`, the iOS APNs/FCM token callback), queue the registration for retry when offline, and unregister it on sign-out.
+type: hard
+scope: behavior
+evidence: unproven
+enforced_by: [executor, reviewer]
+violation_message: Violates PLAT-MOB-NOTIF-TOKEN-01 — Register the push token after sign-in and on every refresh, retry when offline, and unregister on sign-out.
+```
+
+```rule
+id: PLAT-MOB-NOTIF-REMOTE-01
+statement: A received push MUST be turned into the same `ScheduledNotification` type local notifications use and posted through the same poster, choosing the channel from the payload's kind; a kind the app does not know MUST still be shown with a default channel and open the app, never be dropped silently or crash.
+type: hard
+scope: behavior
+evidence: unproven
+enforced_by: [executor, reviewer]
+violation_message: Violates PLAT-MOB-NOTIF-REMOTE-01 — Map the push into the shared notification type and poster; show unknown kinds with a default channel.
+```
+
+```rule
+id: PLAT-MOB-NOTIF-LINK-01
+statement: Tapping a push MUST open its deep link through the app's navigation, which MUST check that the target still exists and that the signed-in user may see it, falling back to the nearest screen that makes sense (the list it belongs to) instead of an error.
+type: hard
+scope: behavior
+evidence: unproven
+enforced_by: [executor, reviewer]
+violation_message: Violates PLAT-MOB-NOTIF-LINK-01 — Route the push deep link through navigation with an existence and access check and a sensible fallback.
+```
 
 ## `NotificationPreferences` (Ephemeral State)
 

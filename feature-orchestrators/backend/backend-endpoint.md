@@ -20,6 +20,7 @@ requires:
   - PLAT-BE-SPRING
   - PLAT-BE-JPA
   - PLAT-BE-SECURITY
+  - PLAT-BE-RESOURCE-ACCESS
   - QG-TESTING
 related: [QG-REVIEW]
 tags: [backend, endpoint, spring-boot, jpa, rest, end-to-end]

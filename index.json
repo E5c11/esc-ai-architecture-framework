@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-26T16:57:03.148101+00:00",
-  "count": 147,
+  "generated": "2026-11-26T17:36:15.165381+00:00",
+  "count": 152,
   "documents": [
     {
       "id": "ARCH-BE",
@@ -2312,6 +2312,7 @@
         "PLAT-BE-SPRING",
         "PLAT-BE-JPA",
         "PLAT-BE-SECURITY",
+        "PLAT-BE-RESOURCE-ACCESS",
         "QG-TESTING"
       ],
       "related": [
@@ -2736,6 +2737,43 @@
       "rule_evidence": {}
     },
     {
+      "id": "PAT-EXTENSION-POINTS",
+      "type": "pattern",
+      "layer": "patterns",
+      "path": "patterns/extension-points.md",
+      "platform": [
+        "all"
+      ],
+      "runtime": [],
+      "architecture": "all",
+      "requires": [
+        "CORE-COUPLING",
+        "CORE-DI"
+      ],
+      "related": [
+        "PLAT-MOB-KOIN",
+        "ARCH-PC-DI",
+        "CORE-API-STABILITY",
+        "CORE-TESTING"
+      ],
+      "tags": [
+        "open-closed",
+        "ocp",
+        "extension",
+        "registry",
+        "plugin",
+        "strategy",
+        "variants",
+        "polymorphism",
+        "multibinding"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "exercised": 4,
+        "unproven": 2
+      }
+    },
+    {
       "id": "PAT-OBSERVER",
       "type": "pattern",
       "layer": "patterns",
@@ -2861,6 +2899,124 @@
       "rule_evidence": {}
     },
     {
+      "id": "PLAT-BE-PUSH",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/backend/push-notifications.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-SERVICE",
+        "PLAT-BE-SECURITY"
+      ],
+      "related": [
+        "PLAT-BE-SCHEDULED-JOBS",
+        "PLAT-BE-RESOURCE-ACCESS",
+        "PLAT-MOB-NOTIF",
+        "PLAT-MOB-FIREBASE",
+        "CORE-TESTING"
+      ],
+      "tags": [
+        "push",
+        "notifications",
+        "fcm",
+        "firebase-cloud-messaging",
+        "apns",
+        "device-tokens",
+        "reminders",
+        "deep-links"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 7
+      }
+    },
+    {
+      "id": "PLAT-BE-RESOURCE-ACCESS",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/backend/resource-access.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-SERVICE",
+        "PLAT-BE-SECURITY",
+        "PLAT-BE-AUTHZ"
+      ],
+      "related": [
+        "ARCH-BE-CONTROLLER",
+        "ARCH-BE-ERROR",
+        "ARCH-BE-PAGINATION",
+        "ARCH-BE-READ-VIEWS",
+        "CORE-TESTING"
+      ],
+      "tags": [
+        "security",
+        "authorization",
+        "ownership",
+        "relationships",
+        "idor",
+        "row-level",
+        "tenant",
+        "entitlement",
+        "tier",
+        "personal-data",
+        "minors"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "exercised": 1,
+        "unproven": 7
+      }
+    },
+    {
+      "id": "PLAT-BE-SCHEDULED-JOBS",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/backend/scheduled-jobs.md",
+      "platform": [
+        "backend"
+      ],
+      "runtime": [],
+      "architecture": "backend-service",
+      "requires": [
+        "ARCH-BE",
+        "ARCH-BE-SERVICE",
+        "PLAT-BE-SPRING"
+      ],
+      "related": [
+        "ARCH-BE-STARTUP-TASKS",
+        "ARCH-BE-READ-VIEWS",
+        "PLAT-BE-SECURITY",
+        "PLAT-BE-PUSH",
+        "CORE-TESTING"
+      ],
+      "tags": [
+        "scheduled",
+        "cron",
+        "batch",
+        "jobs",
+        "cloud-run",
+        "cloud-scheduler",
+        "retention",
+        "rollup",
+        "reminders",
+        "idempotency"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 6
+      }
+    },
+    {
       "id": "PLAT-BE-SECURITY",
       "type": "guide",
       "layer": "platforms",
@@ -2984,6 +3140,46 @@
       ],
       "status": "active",
       "rule_evidence": {}
+    },
+    {
+      "id": "PLAT-LIB-TS-WIRE-TYPES",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/library/ts-wire-types.md",
+      "platform": [
+        "library",
+        "web"
+      ],
+      "runtime": [],
+      "architecture": "all",
+      "requires": [
+        "PLAT-LIB-KMP",
+        "CORE-API-STABILITY",
+        "CORE-SSOT"
+      ],
+      "related": [
+        "PLAT-LIB-JS-EXPORT",
+        "PLAT-WEB-NEXT-APP",
+        "PLAT-WEB-HTTP",
+        "PAT-EXTENSION-POINTS"
+      ],
+      "tags": [
+        "typescript",
+        "types",
+        "contracts",
+        "dto",
+        "wire-format",
+        "json",
+        "kotlinx-serialization",
+        "codegen",
+        "npm",
+        "import-type",
+        "drift"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 5
+      }
     },
     {
       "id": "PLAT-MOB-COMPOSE",
@@ -3567,7 +3763,9 @@
         "PLAT-MOB-KMP",
         "PLAT-MOB-KMP-WEB",
         "PLAT-MOB-KMP-IOS",
-        "PLAT-MOB-IOS-INTEROP"
+        "PLAT-MOB-IOS-INTEROP",
+        "PLAT-BE-PUSH",
+        "PLAT-MOB-FIREBASE"
       ],
       "tags": [
         "notifications",
@@ -3577,10 +3775,16 @@
         "channels",
         "kmp",
         "background",
-        "ios"
+        "ios",
+        "push",
+        "fcm",
+        "device-tokens",
+        "deep-links"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "unproven": 3
+      }
     },
     {
       "id": "PLAT-MOB-ROOM",

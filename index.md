@@ -1,6 +1,6 @@
 # Framework Document Index
 
-*Generated 2026-11-26 — 147 documents*
+*Generated 2026-11-26 — 152 documents*
 
 ## core/
 
@@ -20,6 +20,7 @@
 |---|---|---|---|---|
 | `PAT-ANALYTICS-EVENTS` | pattern | `patterns/analytics-events.md` |  |  |
 | `PAT-DATA-ACCESS` | pattern | `patterns/data-access-abstraction.md` |  |  |
+| `PAT-EXTENSION-POINTS` | pattern | `patterns/extension-points.md` |  | 4 / 2 |
 | `PAT-OBSERVER` | pattern | `patterns/observable-data.md` |  |  |
 | `PAT-OUTCOME` | pattern | `patterns/result-type.md` |  |  |
 
@@ -87,10 +88,14 @@
 |---|---|---|---|---|
 | `PLAT-BE-AUTHZ` | guide | `platforms/backend/authorization.md` |  | 0 / 7 |
 | `PLAT-BE-JPA` | guide | `platforms/backend/jpa.md` |  |  |
+| `PLAT-BE-PUSH` | guide | `platforms/backend/push-notifications.md` |  | 0 / 7 |
+| `PLAT-BE-RESOURCE-ACCESS` | guide | `platforms/backend/resource-access.md` |  | 1 / 7 |
+| `PLAT-BE-SCHEDULED-JOBS` | guide | `platforms/backend/scheduled-jobs.md` |  | 0 / 6 |
 | `PLAT-BE-SECURITY` | guide | `platforms/backend/security.md` |  |  |
 | `PLAT-BE-SPRING` | guide | `platforms/backend/spring.md` |  |  |
 | `PLAT-LIB-JS-EXPORT` | guide | `platforms/library/js-npm-export.md` |  |  |
 | `PLAT-LIB-KMP` | guide | `platforms/library/kmp-packaging.md` |  |  |
+| `PLAT-LIB-TS-WIRE-TYPES` | guide | `platforms/library/ts-wire-types.md` |  | 0 / 5 |
 | `PLAT-MOB-COMPOSE` | platform | `platforms/mobile/compose.md` |  |  |
 | `PLAT-MOB-DATASTORE` | guide | `platforms/mobile/datastore.md` |  |  |
 | `PLAT-MOB-DS-COMPONENT` | guide | `platforms/mobile/design-system/component.md` |  |  |
@@ -109,7 +114,7 @@
 | `PLAT-MOB-KOIN` | platform | `platforms/mobile/koin.md` |  |  |
 | `PLAT-MOB-KOTLIN` | platform | `platforms/mobile/kotlin-coroutines.md` |  |  |
 | `PLAT-MOB-NAV` | guide | `platforms/mobile/navigation.md` | ⚠ stub |  |
-| `PLAT-MOB-NOTIF` | guide | `platforms/mobile/notifications.md` |  |  |
+| `PLAT-MOB-NOTIF` | guide | `platforms/mobile/notifications.md` |  | 0 / 3 |
 | `PLAT-MOB-ROOM` | platform | `platforms/mobile/room.md` |  |  |
 | `PLAT-MOB-SECURE-STORAGE` | guide | `platforms/mobile/secure-storage.md` |  |  |
 | `PLAT-MOB-SKELETON` | guide | `platforms/mobile/skeleton-loading.md` | ⚠ stub |  |
