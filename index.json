@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-26T17:36:27.625431+00:00",
-  "count": 152,
+  "generated": "2026-12-02T17:28:11.074499+00:00",
+  "count": 153,
   "documents": [
     {
       "id": "ARCH-BE",
@@ -413,7 +413,8 @@
       "related": [
         "PLAT-MOB-NAV",
         "PLAT-MOB-COMPOSE",
-        "ARCH-PC-COMPOSITION"
+        "ARCH-PC-COMPOSITION",
+        "PAT-ACTION-GATE"
       ],
       "tags": [
         "viewmodel",
@@ -423,10 +424,15 @@
         "top-bar",
         "bottom-bar",
         "snackbar",
-        "global-state"
+        "global-state",
+        "prompt-host",
+        "gate"
       ],
-      "status": "stub",
-      "rule_evidence": {}
+      "status": "active",
+      "rule_evidence": {
+        "exercised": 3,
+        "unproven": 1
+      }
     },
     {
       "id": "ARCH-PC-COMPOSITION",
@@ -2679,6 +2685,45 @@
       ],
       "status": "active",
       "rule_evidence": {}
+    },
+    {
+      "id": "PAT-ACTION-GATE",
+      "type": "pattern",
+      "layer": "patterns",
+      "path": "patterns/action-gate.md",
+      "platform": [
+        "all"
+      ],
+      "runtime": [],
+      "architecture": "all",
+      "requires": [
+        "CORE-COUPLING",
+        "CORE-DI",
+        "PAT-OUTCOME"
+      ],
+      "related": [
+        "PAT-EXTENSION-POINTS",
+        "ARCH-PC-APP-VM",
+        "ARCH-PC-ERROR-FLOW",
+        "PLAT-BE-RESOURCE-ACCESS",
+        "PLAT-WEB-STATE"
+      ],
+      "tags": [
+        "gate",
+        "prompt",
+        "consent",
+        "terms",
+        "acceptance",
+        "app-wide",
+        "dialog",
+        "scaffold",
+        "legal",
+        "suspend"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 8
+      }
     },
     {
       "id": "PAT-ANALYTICS-EVENTS",

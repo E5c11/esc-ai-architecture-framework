@@ -57,7 +57,7 @@ Resolve before writing.
 ## Low priority
 
 ### App-level ViewModel — `architectures/pragmatic-clean/app-viewmodel.md` (ARCH-PC-APP-VM)
-**Status: stub.** Covers AppState contract, top-bar token pattern, scaffold coordination.
+**Status: written 2026-12-02** (with PAT-ACTION-GATE, for ampm-kmp `plan/active/legal-acceptance.md`): AppState contract, slot tokens, bottom bar, app-wide hosts, UI holder vs app-scoped services.
 
 ### Skeleton loading — `platforms/mobile/skeleton-loading.md` (PLAT-MOB-SKELETON)
 **Status: stub.**

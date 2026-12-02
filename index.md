@@ -1,6 +1,6 @@
 # Framework Document Index
 
-*Generated 2026-11-26 — 152 documents*
+*Generated 2026-12-02 — 153 documents*
 
 ## core/
 
@@ -18,6 +18,7 @@
 
 | ID | Type | Path | Status | Rules exercised / unproven |
 |---|---|---|---|---|
+| `PAT-ACTION-GATE` | pattern | `patterns/action-gate.md` |  | 0 / 8 |
 | `PAT-ANALYTICS-EVENTS` | pattern | `patterns/analytics-events.md` |  |  |
 | `PAT-DATA-ACCESS` | pattern | `patterns/data-access-abstraction.md` |  |  |
 | `PAT-EXTENSION-POINTS` | pattern | `patterns/extension-points.md` |  | 4 / 2 |
@@ -40,7 +41,7 @@
 | `ARCH-BE-SERVICE` | rules | `architectures/backend-service/service.md` |  |  |
 | `ARCH-BE-STARTUP-TASKS` | rules | `architectures/backend-service/startup-tasks.md` |  | 0 / 5 |
 | `ARCH-PC` | architecture | `architectures/pragmatic-clean/overview.md` |  |  |
-| `ARCH-PC-APP-VM` | guide | `architectures/pragmatic-clean/app-viewmodel.md` | ⚠ stub |  |
+| `ARCH-PC-APP-VM` | guide | `architectures/pragmatic-clean/app-viewmodel.md` |  | 3 / 1 |
 | `ARCH-PC-COMPOSITION` | guide | `architectures/pragmatic-clean/composition-root.md` |  |  |
 | `ARCH-PC-DATASOURCE` | guide | `architectures/pragmatic-clean/datasource.md` |  |  |
 | `ARCH-PC-DI` | guide | `architectures/pragmatic-clean/di.md` |  |  |
