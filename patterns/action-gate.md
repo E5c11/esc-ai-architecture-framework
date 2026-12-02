@@ -109,13 +109,29 @@ violation_message: Violates PAT-GATE-04 — Withdraw the prompt when its last wa
 
 ```rule
 id: PAT-GATE-05
-statement: The server MUST check the same requirement on the gated endpoint and refuse a missing decision with one stable error code that names the requirement; the client MUST map that error to the gate and, if Granted, retry the action once.
+statement: The server MUST check the same requirement on the gated endpoint and refuse a missing decision with one stable error code that names the requirement; when the refused user is the one who decides, the client MUST map that error to the gate and, if Granted, retry the action once.
 type: hard
 scope: error-handling
-evidence: unproven
+evidence: exercised
 enforced_by: [planner, reviewer]
 violation_message: Violates PAT-GATE-05 — Enforce the requirement on the server with its error code, and route that error to the gate on the client.
 ```
+
+```rule
+id: PAT-GATE-09
+statement: When an action by one user (an approver) depends on another user's decision (the subject's), the server MUST refuse the approver with the same requirement error, the approver's client MUST show the subject's status instead of a prompt (the approver cannot decide for them), and every list the approver acts from MUST carry that status so the action can be disabled before it is tried.
+type: hard
+scope: behavior
+evidence: exercised
+enforced_by: [planner, reviewer]
+violation_message: Violates PAT-GATE-09 — Show the subject's decision status to the approver and disable the action; never prompt the approver to accept on someone else's behalf.
+```
+
+Exercised: ampm-backend's legal module (2026-12-02). A coordinator approving a learner's school join is
+refused until the learner accepts the school's notice; the school and class member views carry
+`noticeStatus` (accepted, declined, pending) so the portal shows "hasn't accepted" and the coordinator
+can speak to the parent. The learner's join request itself is not gated: the requirement guards the
+approval, so the request (and the approver's view of it) exists before the decision.
 
 The client-side call is for a good experience; the server check is the guarantee. A feature that
 forgets the gate still ends correct: the server refuses, the error routes to the gate, the

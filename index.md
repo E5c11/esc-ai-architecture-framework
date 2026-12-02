@@ -18,7 +18,7 @@
 
 | ID | Type | Path | Status | Rules exercised / unproven |
 |---|---|---|---|---|
-| `PAT-ACTION-GATE` | pattern | `patterns/action-gate.md` |  | 0 / 8 |
+| `PAT-ACTION-GATE` | pattern | `patterns/action-gate.md` |  | 2 / 7 |
 | `PAT-ANALYTICS-EVENTS` | pattern | `patterns/analytics-events.md` |  |  |
 | `PAT-DATA-ACCESS` | pattern | `patterns/data-access-abstraction.md` |  |  |
 | `PAT-EXTENSION-POINTS` | pattern | `patterns/extension-points.md` |  | 4 / 2 |

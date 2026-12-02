@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T17:28:46.777973+00:00",
+  "generated": "2026-12-02T18:31:43.348368+00:00",
   "count": 153,
   "documents": [
     {
@@ -2722,7 +2722,8 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 8
+        "unproven": 7,
+        "exercised": 2
       }
     },
     {
