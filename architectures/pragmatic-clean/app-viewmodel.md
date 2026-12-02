@@ -84,8 +84,9 @@ violation_message: Violates ARCH-PC-APPVM-03 — Keep the token from setTopBar/s
 Exercised: screens in `feature/classroom` use `val token = appState.setTopBar { … }` and
 `onDispose { appState.clearTopBar(token) }`. A screen that sets a slot with an empty `onDispose`
 leaves its bar on every later screen that sets none (found in ampm-kmp's Home top bar, 2026-11-30).
-Known violation to fix: ampm-kmp's `WatchScreen` still calls the token-less `clearTopBar()`. Navigation
-code that clears the bar just before navigating away is not a screen and is outside this rule.
+Both found violations (Home's empty `onDispose`, `WatchScreen`'s token-less clear) were fixed on 2026-12-02;
+to hide the bar, a screen claims an empty one (`setTopBar(null)`) and keeps the token. Navigation code that clears
+the bar just before navigating away is not a screen and is outside this rule.
 
 **Bottom bar:** visibility is state set on entering a destination, not something to undo on leave:
 use `LaunchedEffect(Unit) { appState.setShowBottomBar(…) }` per destination. Each destination states
