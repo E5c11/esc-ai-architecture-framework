@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-15T16:40:34.905600+00:00",
-  "count": 154,
+  "generated": "2026-12-15T16:48:33.643470+00:00",
+  "count": 156,
   "documents": [
     {
       "id": "ARCH-BE",
@@ -2620,6 +2620,8 @@
         "PLAT-WEB-DS-THEME",
         "PLAT-WEB-DS-COMPONENT",
         "PLAT-WEB-DS-LAYOUT",
+        "PLAT-WEB-DS-FEEDBACK",
+        "QG-WEB-VISUAL",
         "PLAT-WEB-DS-ICONS",
         "PLAT-WEB-A11Y",
         "QG-WEB-TESTING"
@@ -4392,7 +4394,47 @@
         "tailwind"
       ],
       "status": "active",
-      "rule_evidence": {}
+      "rule_evidence": {
+        "unproven": 4
+      }
+    },
+    {
+      "id": "PLAT-WEB-DS-FEEDBACK",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/design-system/feedback.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [],
+      "architecture": "web-app",
+      "requires": [
+        "PLAT-WEB-DS-COMPONENT",
+        "PLAT-WEB-A11Y"
+      ],
+      "related": [
+        "PLAT-WEB-DS-LAYOUT",
+        "PLAT-WEB-FORMS",
+        "PLAT-MOB-SKELETON"
+      ],
+      "tags": [
+        "design-system",
+        "ux",
+        "dialogs",
+        "confirm",
+        "feedback",
+        "toast",
+        "loading",
+        "skeleton",
+        "empty-state",
+        "error-state",
+        "touch-target",
+        "motion"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 6
+      }
     },
     {
       "id": "PLAT-WEB-DS-ICONS",
@@ -4452,7 +4494,7 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 6
+        "unproven": 9
       }
     },
     {
@@ -5276,7 +5318,9 @@
         "QG-WEB-TESTING",
         "ARCH-WEB-APP",
         "PLAT-WEB-STAFF-SESSION",
-        "PLAT-WEB-DS-LAYOUT"
+        "PLAT-WEB-DS-LAYOUT",
+        "PLAT-WEB-DS-FEEDBACK",
+        "QG-WEB-VISUAL"
       ],
       "related": [],
       "tags": [
@@ -5324,6 +5368,39 @@
       "rule_evidence": {
         "exercised": 5,
         "unproven": 1
+      }
+    },
+    {
+      "id": "QG-WEB-VISUAL",
+      "type": "guide",
+      "layer": "quality-gates",
+      "path": "quality-gates/web-visual.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [],
+      "architecture": "web-app",
+      "requires": [
+        "QG-WEB-TESTING",
+        "PLAT-WEB-DS-LAYOUT",
+        "PLAT-WEB-DS-COMPONENT"
+      ],
+      "related": [
+        "PLAT-WEB-DS-FEEDBACK",
+        "QG-WEB-APP-REVIEW-CHECKLIST"
+      ],
+      "tags": [
+        "testing",
+        "visual",
+        "screenshots",
+        "playwright",
+        "responsive",
+        "review",
+        "gate"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 3
       }
     }
   ]
