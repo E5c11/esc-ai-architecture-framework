@@ -4,7 +4,7 @@ type: guide
 layer: quality-gates
 platform: [web]
 architecture: [web-app]
-requires: [QG-REVIEW, QG-WEB-TESTING, ARCH-WEB-APP, PLAT-WEB-STAFF-SESSION]
+requires: [QG-REVIEW, QG-WEB-TESTING, ARCH-WEB-APP, PLAT-WEB-STAFF-SESSION, PLAT-WEB-DS-LAYOUT]
 tags: [review, checklist, nextjs, server-components, route-handlers, accessibility, licensing]
 status: active
 ---
@@ -39,6 +39,13 @@ Use with `QG-REVIEW` for a Next.js `web-app` change.
       behavior, including a useful recovery or navigation path.
 - [ ] Route Handler tests assert status, relevant headers and body; generated
       PDF tests open the buffer and assert its page count and required text.
+
+## Layout (PLAT-WEB-DS-LAYOUT)
+
+- [ ] Every changed page is framed by the shared page shell; no page writes its own container.
+- [ ] Tables use the shared table component; no text touches a border or divider.
+- [ ] The changed pages were looked at in a browser at 390 px and at desktop width, against the visual checklist in
+      `PLAT-WEB-DS-LAYOUT`, and what was seen is recorded.
 
 ## Accessibility and generated output
 
