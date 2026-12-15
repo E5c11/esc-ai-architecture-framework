@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-02T19:58:10.308060+00:00",
-  "count": 153,
+  "generated": "2026-12-15T16:40:05.959529+00:00",
+  "count": 154,
   "documents": [
     {
       "id": "ARCH-BE",
@@ -2619,6 +2619,7 @@
         "PLAT-WEB-FORMS",
         "PLAT-WEB-DS-THEME",
         "PLAT-WEB-DS-COMPONENT",
+        "PLAT-WEB-DS-LAYOUT",
         "PLAT-WEB-DS-ICONS",
         "PLAT-WEB-A11Y",
         "QG-WEB-TESTING"
@@ -4421,6 +4422,40 @@
       "rule_evidence": {}
     },
     {
+      "id": "PLAT-WEB-DS-LAYOUT",
+      "type": "guide",
+      "layer": "platforms",
+      "path": "platforms/web/design-system/layout.md",
+      "platform": [
+        "web"
+      ],
+      "runtime": [],
+      "architecture": "web-app",
+      "requires": [
+        "PLAT-WEB-DS-THEME",
+        "PLAT-WEB-DS-COMPONENT"
+      ],
+      "related": [
+        "PLAT-WEB-A11Y",
+        "QG-WEB-APP-REVIEW-CHECKLIST"
+      ],
+      "tags": [
+        "design-system",
+        "layout",
+        "page-shell",
+        "spacing",
+        "gutter",
+        "tables",
+        "responsive",
+        "mobile",
+        "visual-check"
+      ],
+      "status": "active",
+      "rule_evidence": {
+        "unproven": 6
+      }
+    },
+    {
       "id": "PLAT-WEB-DS-THEME",
       "type": "guide",
       "layer": "platforms",
@@ -5240,7 +5275,8 @@
         "QG-REVIEW",
         "QG-WEB-TESTING",
         "ARCH-WEB-APP",
-        "PLAT-WEB-STAFF-SESSION"
+        "PLAT-WEB-STAFF-SESSION",
+        "PLAT-WEB-DS-LAYOUT"
       ],
       "related": [],
       "tags": [

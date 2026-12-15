@@ -1,6 +1,6 @@
 # Framework Document Index
 
-*Generated 2026-12-02 — 153 documents*
+*Generated 2026-12-15 — 154 documents*
 
 ## core/
 
@@ -134,6 +134,7 @@
 | `PLAT-WEB-DEPLOY` | guide | `platforms/web/deploy.md` |  |  |
 | `PLAT-WEB-DS-COMPONENT` | guide | `platforms/web/design-system/component.md` |  |  |
 | `PLAT-WEB-DS-ICONS` | guide | `platforms/web/design-system/icons.md` |  |  |
+| `PLAT-WEB-DS-LAYOUT` | guide | `platforms/web/design-system/layout.md` |  | 0 / 6 |
 | `PLAT-WEB-DS-THEME` | guide | `platforms/web/design-system/theme.md` |  |  |
 | `PLAT-WEB-FIREBASE` | guide | `platforms/web/firebase.md` |  |  |
 | `PLAT-WEB-FORMS` | guide | `platforms/web/forms.md` |  |  |
