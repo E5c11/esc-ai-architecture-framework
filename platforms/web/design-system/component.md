@@ -104,7 +104,7 @@ statement: Interactive HTML primitives (`<button>`, `<input>`, `<select>`, `<tex
 type: hard
 scope: structure
 enforced_by: [executor, reviewer, ci]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-COMPONENT-PRIM-01 — use the shared component instead of a raw control; add a variant to it if none fits.
 ```
 
@@ -120,7 +120,7 @@ statement: Each shared component MUST define its hover, visible focus, disabled,
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-COMPONENT-STATE-01 — give the component its missing state (hover, focus, disabled, busy, selected or error).
 ```
 
@@ -134,14 +134,16 @@ statement: The app MUST have a development-only preview route (absent from produ
 type: hard
 scope: structure
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-COMPONENT-PREVIEW-01 — add the component or View states to the preview route with fixture data.
 ```
 
 The web counterpart of `@Preview` with fake data (`PLAT-MOB-DS-FAKE-01`). It is what makes a page lookable by an
 automated task that cannot sign in: the screenshot gate (`QG-WEB-VISUAL`) photographs this route, and a reviewer can see
-every state without setting up data. Keep it behind an environment check that `next build` for production removes
-(`notFound()` when not in development or a preview deployment).
+every state without setting up data. Keep it behind an environment check read in the composition config (routes may not read `process.env`), on under
+`next dev` or an explicit flag, `notFound()` otherwise. With partial prerendering the not-found page may stream under
+an already-sent 200; that is acceptable when the page itself is the not-found page and deployments never set the flag.
+Feature-owned preview components composed by the route keep the route-layering rules.
 
 ## Images
 

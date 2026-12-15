@@ -26,7 +26,7 @@ statement: Every page's content MUST be framed by one shared page-shell componen
 type: hard
 scope: structure
 enforced_by: [executor, reviewer, ci]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-01 — frame the page with the shared page shell and pick one of its widths; do not hand-write a page container.
 ```
 
@@ -45,7 +45,7 @@ statement: Gutters, card padding, gaps between sections and the padding inside b
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-02 — use the spacing tokens and give the element inner padding so its text does not sit on the border or divider.
 ```
 
@@ -60,7 +60,7 @@ statement: Data tables MUST be built with one shared table component that sets c
 type: hard
 scope: structure
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-03 — build the table with the shared table component (padded cells, end-aligned numbers, a narrow-screen layout).
 ```
 
@@ -75,7 +75,7 @@ statement: At 390×844 the fixed app chrome (banners, app bar, sub-bars) MUST ta
 type: soft
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-04 — compact the app bar on narrow screens so the content gets the screen.
 ```
 
@@ -87,7 +87,7 @@ statement: Each page MUST have exactly one `h1`, styled larger than its section 
 type: soft
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-05 — give the page one clear h1 and keep destructive actions visually distinct.
 ```
 
@@ -99,17 +99,17 @@ statement: Breakpoints MUST be named tokens (a phone, tablet and desktop step at
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-07 — use the named breakpoints, write phone first, and make the page work at 390, 768 and 1280 px.
 ```
 
 ```rule
 id: PLAT-WEB-DS-LAYOUT-08
-statement: Text MUST use the theme's type scale (a handful of named roles: page title, section title, body, label, caption); sentences a person reads are set at body size (16 px or the scale's equivalent), and the caption role is kept for short labels and metadata, never for paragraphs or instructions.
+statement: Text MUST use the theme's type scale (a handful of named roles: page title, section title, body, label, caption); sentences a person reads are set at the body role (16 px for a new product; a product that mirrors an existing app theme may keep that theme's body size, at least 14 px), and the caption role is kept for short labels and metadata, never for paragraphs or instructions.
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-08 — use the type scale and set sentences at body size, not caption size.
 ```
 
@@ -119,7 +119,7 @@ statement: The app bar MUST mark the current destination (`aria-current="page"` 
 type: soft
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-09 — mark the current destination, name the breadcrumb steps, and keep list state in the URL so back returns to it.
 ```
 
@@ -131,7 +131,7 @@ statement: A change to what a page shows MUST be looked at in a real browser at 
 type: hard
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-LAYOUT-06 — check the changed pages in a browser at 390 px and at desktop width and record what you saw.
 ```
 

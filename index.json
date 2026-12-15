@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T16:48:52.098635+00:00",
+  "generated": "2026-12-15T17:49:20.971048+00:00",
   "count": 156,
   "documents": [
     {
@@ -4395,7 +4395,8 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 4
+        "exercised": 3,
+        "unproven": 1
       }
     },
     {
@@ -4433,7 +4434,7 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 6
+        "exercised": 6
       }
     },
     {
@@ -4494,7 +4495,7 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 9
+        "exercised": 9
       }
     },
     {
@@ -5400,7 +5401,7 @@
       ],
       "status": "active",
       "rule_evidence": {
-        "unproven": 3
+        "exercised": 3
       }
     }
   ]

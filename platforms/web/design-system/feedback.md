@@ -24,7 +24,7 @@ statement: The browser's `window.confirm`, `window.alert` and `window.prompt` MU
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer, ci]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-DIALOG-01 — use the shared confirm dialog, worded as the action, instead of a browser dialog.
 ```
 
@@ -35,11 +35,11 @@ in the result message instead of asking first.
 
 ```rule
 id: PLAT-WEB-DS-FEEDBACK-RESULT-01
-statement: Every action that changes data MUST show its outcome where the person is looking: success as a short message or a visible change in place, failure in plain words with what to do next (try again, what to fix). Messages are announced through an `aria-live` region, and a message that matters is not removed on a timer before it can be read.
+statement: Every action that changes data MUST show its outcome where the person is looking: success as a short message or a visible change in place, failure in plain words with what to do next (try again, what to fix). Messages are announced through an `aria-live` region, and a message that matters is not removed on a timer before it can be read. A failure stays inline beside the control that caused it (`role="alert"`), because a fixed toast can be off-screen on desktop; successes may use the shared status region.
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-RESULT-01 — show the action's success or failure where the person is looking, and announce it.
 ```
 
@@ -49,7 +49,7 @@ statement: While an action runs, its control MUST show it is working (busy label
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-BUSY-01 — show the action is running, block double submits, and refresh every place that shows the changed data.
 ```
 
@@ -61,7 +61,7 @@ statement: Every region that loads data MUST design its four states inside the p
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-STATES-01 — give the region its skeleton, empty and error states inside the page frame.
 ```
 
@@ -76,7 +76,7 @@ statement: Every control MUST have a hit area of at least 44×44 CSS px (padding
 type: hard
 scope: behavior
 enforced_by: [executor, reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-TOUCH-01 — make the target at least 44×44 px, space it from its neighbours, and do not hide the action behind hover.
 ```
 
@@ -90,7 +90,7 @@ statement: Transitions MUST be short (about 200 ms or less for state changes), M
 type: soft
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates PLAT-WEB-DS-FEEDBACK-MOTION-01 — shorten the motion and honour prefers-reduced-motion.
 ```
 

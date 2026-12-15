@@ -132,10 +132,10 @@
 | `PLAT-PY-TYPING` | guide | `platforms/python/typing.md` |  |  |
 | `PLAT-WEB-A11Y` | rules | `platforms/web/accessibility.md` |  |  |
 | `PLAT-WEB-DEPLOY` | guide | `platforms/web/deploy.md` |  |  |
-| `PLAT-WEB-DS-COMPONENT` | guide | `platforms/web/design-system/component.md` |  | 0 / 4 |
-| `PLAT-WEB-DS-FEEDBACK` | guide | `platforms/web/design-system/feedback.md` |  | 0 / 6 |
+| `PLAT-WEB-DS-COMPONENT` | guide | `platforms/web/design-system/component.md` |  | 3 / 1 |
+| `PLAT-WEB-DS-FEEDBACK` | guide | `platforms/web/design-system/feedback.md` |  | 6 / 0 |
 | `PLAT-WEB-DS-ICONS` | guide | `platforms/web/design-system/icons.md` |  |  |
-| `PLAT-WEB-DS-LAYOUT` | guide | `platforms/web/design-system/layout.md` |  | 0 / 9 |
+| `PLAT-WEB-DS-LAYOUT` | guide | `platforms/web/design-system/layout.md` |  | 9 / 0 |
 | `PLAT-WEB-DS-THEME` | guide | `platforms/web/design-system/theme.md` |  |  |
 | `PLAT-WEB-FIREBASE` | guide | `platforms/web/firebase.md` |  |  |
 | `PLAT-WEB-FORMS` | guide | `platforms/web/forms.md` |  |  |
@@ -176,7 +176,7 @@
 | `QG-TESTING` | guide | `quality-gates/testing.md` |  |  |
 | `QG-WEB-APP-REVIEW-CHECKLIST` | guide | `quality-gates/web-app-review-checklist.md` |  |  |
 | `QG-WEB-TESTING` | guide | `quality-gates/web-testing.md` |  | 5 / 1 |
-| `QG-WEB-VISUAL` | guide | `quality-gates/web-visual.md` |  | 0 / 3 |
+| `QG-WEB-VISUAL` | guide | `quality-gates/web-visual.md` |  | 3 / 0 |
 
 ## feature-orchestrators/
 

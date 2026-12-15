@@ -20,11 +20,11 @@ a person's (or the orchestrator's) look at the deployed dev site before the ship
 
 ```rule
 id: QG-WEB-VISUAL-01
-statement: A web app MUST have a Playwright screenshot suite that opens the preview route (`PLAT-WEB-DS-COMPONENT-PREVIEW-01`) and every page that renders without a session, at 390×844 and 1280×800, and fails on a sideways page scroll, on an element wider than the viewport, and on a text node that overlaps a border of its box. It runs in the task's final gate.
+statement: A web app MUST have a Playwright screenshot suite that opens the preview route (`PLAT-WEB-DS-COMPONENT-PREVIEW-01`) and every page that renders without a session, at 390×844 and 1280×800, and fails on a sideways page scroll, on an element wider than the viewport, and on a text node that overlaps a border of its box. It runs in the task's final gate, against `next dev` (or a server with the preview flag on), since production builds hide the preview route.
 type: hard
 scope: behavior
 enforced_by: [executor, ci]
-evidence: unproven
+evidence: exercised
 violation_message: Violates QG-WEB-VISUAL-01 — add the changed page or state to the screenshot suite at 390 and 1280 px and make it pass.
 ```
 
@@ -49,7 +49,7 @@ statement: An executor that changed what a page shows MUST open the screenshots 
 type: hard
 scope: behavior
 enforced_by: [executor]
-evidence: unproven
+evidence: exercised
 violation_message: Violates QG-WEB-VISUAL-02 — look at the screenshots of the changed pages against the checklists and say what you saw.
 ```
 
@@ -64,6 +64,6 @@ statement: Before a change that affects what pages show merges to the branch tha
 type: hard
 scope: behavior
 enforced_by: [reviewer]
-evidence: unproven
+evidence: exercised
 violation_message: Violates QG-WEB-VISUAL-03 — check the deployed dev site at phone and desktop width as each affected role before the shipping merge.
 ```
