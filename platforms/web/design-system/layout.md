@@ -91,6 +91,38 @@ evidence: unproven
 violation_message: Violates PLAT-WEB-DS-LAYOUT-05 — give the page one clear h1 and keep destructive actions visually distinct.
 ```
 
+## Breakpoints, text sizes and navigation
+
+```rule
+id: PLAT-WEB-DS-LAYOUT-07
+statement: Breakpoints MUST be named tokens (a phone, tablet and desktop step at most) and styles written phone first; every page MUST work at 390, 768 and 1280 px wide without sideways scrolling or clipped controls.
+type: hard
+scope: behavior
+enforced_by: [executor, reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-LAYOUT-07 — use the named breakpoints, write phone first, and make the page work at 390, 768 and 1280 px.
+```
+
+```rule
+id: PLAT-WEB-DS-LAYOUT-08
+statement: Text MUST use the theme's type scale (a handful of named roles: page title, section title, body, label, caption); sentences a person reads are set at body size (16 px or the scale's equivalent), and the caption role is kept for short labels and metadata, never for paragraphs or instructions.
+type: hard
+scope: behavior
+enforced_by: [executor, reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-LAYOUT-08 — use the type scale and set sentences at body size, not caption size.
+```
+
+```rule
+id: PLAT-WEB-DS-LAYOUT-09
+statement: The app bar MUST mark the current destination (`aria-current="page"` and a visible state); a page two or more levels below a destination MUST show a breadcrumb trail of real page names (not "This class"); going back MUST return to the list as it was left (filters, page, scroll), kept in the URL by `PLAT-WEB-URL-STATE`.
+type: soft
+scope: behavior
+enforced_by: [reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-LAYOUT-09 — mark the current destination, name the breadcrumb steps, and keep list state in the URL so back returns to it.
+```
+
 ## Look at it before it ships
 
 ```rule
@@ -103,9 +135,9 @@ evidence: unproven
 violation_message: Violates PLAT-WEB-DS-LAYOUT-06 — check the changed pages in a browser at 390 px and at desktop width and record what you saw.
 ```
 
-When the executor cannot sign in to the deployed site (an automated task), it renders the changed views with their test
-fixtures (a preview route, Storybook-style page or component test screenshots) and says so; the reviewer then checks the
-deployed dev site before the merge that ships, the web counterpart of a hands-on device pass.
+An automated task that cannot sign in meets this through the preview route (`PLAT-WEB-DS-COMPONENT-PREVIEW-01`) and the
+screenshot gate (`QG-WEB-VISUAL`): it looks at the screenshots it produced and says what it saw. The reviewer still checks
+the deployed dev site before the merge that ships, the web counterpart of a hands-on device pass.
 
 ### Visual checklist
 
@@ -115,4 +147,5 @@ deployed dev site before the merge that ships, the web counterpart of a hands-on
 - [ ] The app bar takes at most a quarter of a phone screen; no raw scrollbars.
 - [ ] One `h1` per page; section headings smaller; captions readable (not the smallest size for sentences).
 - [ ] Primary action obvious; destructive actions distinct.
-- [ ] Empty, loading and error states framed like the rest of the page.
+- [ ] Empty, loading and error states framed like the rest of the page (`PLAT-WEB-DS-FEEDBACK-STATES-01`).
+- [ ] Works at 390, 768 and 1280 px; sentences at body size; current destination marked; breadcrumbs named.

@@ -96,6 +96,65 @@ primary way callers style the component — reach for a new `variant` before
 reaching for an ad hoc `className` override that fights the component's own
 default styling.
 
+## Raw controls live only in shared components
+
+```rule
+id: PLAT-WEB-DS-COMPONENT-PRIM-01
+statement: Interactive HTML primitives (`<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, `<table>`) and their styling utilities MUST be used directly only inside the shared components in `components/ui/` (or the project's declared shared component folder); features compose those components.
+type: hard
+scope: structure
+enforced_by: [executor, reviewer, ci]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-COMPONENT-PRIM-01 — use the shared component instead of a raw control; add a variant to it if none fits.
+```
+
+The web counterpart of `PLAT-MOB-DS-M3-01` (Material 3 only inside the design system). One place for a control means its
+focus ring, disabled look, busy state, touch size and spacing are fixed once and every feature gets them. A lint rule
+(`no-restricted-syntax` on the JSX element names outside the shared folder) or a drift test enforces it.
+
+## Every state is designed
+
+```rule
+id: PLAT-WEB-DS-COMPONENT-STATE-01
+statement: Each shared component MUST define its hover, visible focus, disabled, busy (for anything that starts work), selected (where it applies) and error looks from tokens, and a busy control MUST block a second activation.
+type: hard
+scope: behavior
+enforced_by: [executor, reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-COMPONENT-STATE-01 — give the component its missing state (hover, focus, disabled, busy, selected or error).
+```
+
+Mirrors the mobile state variants (disabled alpha, selected container, a loading button that disables itself).
+
+## Previews with fixture data
+
+```rule
+id: PLAT-WEB-DS-COMPONENT-PREVIEW-01
+statement: The app MUST have a development-only preview route (absent from production builds) that renders every shared component in each of its states and every feature View in each of its ViewState statuses (loaded, empty, loading, error) from fixture data, without a network or a signed-in session.
+type: hard
+scope: structure
+enforced_by: [executor, reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-COMPONENT-PREVIEW-01 — add the component or View states to the preview route with fixture data.
+```
+
+The web counterpart of `@Preview` with fake data (`PLAT-MOB-DS-FAKE-01`). It is what makes a page lookable by an
+automated task that cannot sign in: the screenshot gate (`QG-WEB-VISUAL`) photographs this route, and a reviewer can see
+every state without setting up data. Keep it behind an environment check that `next build` for production removes
+(`notFound()` when not in development or a preview deployment).
+
+## Images
+
+```rule
+id: PLAT-WEB-DS-COMPONENT-IMG-01
+statement: Content images MUST reserve their space before they load (intrinsic `width`/`height` or an aspect-ratio box, `sizes` for responsive images, `next/image` where the app uses Next.js) and carry `alt` text by `PLAT-WEB-A11Y-ALT-01`; a missing image shows a placeholder, never a broken-image icon or a collapsed box.
+type: soft
+scope: behavior
+enforced_by: [executor, reviewer]
+evidence: unproven
+violation_message: Violates PLAT-WEB-DS-COMPONENT-IMG-01 — reserve the image's space and give it a placeholder and alt text.
+```
+
 ## Accessibility
 
 ```tsx

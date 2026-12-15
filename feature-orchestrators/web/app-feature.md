@@ -18,6 +18,8 @@ requires:
   - PLAT-WEB-DS-THEME
   - PLAT-WEB-DS-COMPONENT
   - PLAT-WEB-DS-LAYOUT
+  - PLAT-WEB-DS-FEEDBACK
+  - QG-WEB-VISUAL
   - PLAT-WEB-DS-ICONS
   - PLAT-WEB-A11Y
   - QG-WEB-TESTING
@@ -255,7 +257,7 @@ Read: `ARCH-WEB-APP-HOOK`, `PLAT-WEB-REACT`, `PLAT-WEB-REACT-PATTERNS`
 
 **Goal:** The root view and its presentational components render every state.
 
-Read: `ARCH-WEB-APP-COMPONENT`, `PLAT-WEB-DS-THEME`, `PLAT-WEB-DS-COMPONENT`, `PLAT-WEB-DS-LAYOUT`, `PLAT-WEB-A11Y`
+Read: `ARCH-WEB-APP-COMPONENT`, `PLAT-WEB-DS-THEME`, `PLAT-WEB-DS-COMPONENT`, `PLAT-WEB-DS-LAYOUT`, `PLAT-WEB-DS-FEEDBACK`, `PLAT-WEB-A11Y`, `QG-WEB-VISUAL`
 
 ### Steps
 
@@ -269,7 +271,9 @@ Read: `ARCH-WEB-APP-COMPONENT`, `PLAT-WEB-DS-THEME`, `PLAT-WEB-DS-COMPONENT`, `P
    `PLAT-WEB-DS-COMPONENT-01`, `PLAT-WEB-DS-ICON-01`); chart colours come from the chart tokens
    (`PLAT-WEB-DS-THEME-VIZ-01`). The page is framed by the shared page shell and its tables by the
    shared table component (`PLAT-WEB-DS-LAYOUT-01`, `-03`); spacing comes from the scale and no text
-   touches a border (`PLAT-WEB-DS-LAYOUT-02`).
+   touches a border (`PLAT-WEB-DS-LAYOUT-02`). Raw controls only through shared components
+   (`PLAT-WEB-DS-COMPONENT-PRIM-01`); confirmations, action results, busy and loading/empty/error states by
+   `PLAT-WEB-DS-FEEDBACK`; each View's states added to the preview route (`PLAT-WEB-DS-COMPONENT-PREVIEW-01`).
 5. If the feature mutates data, wire `PLAT-WEB-FORMS`: `zodResolver` with the Phase 1 schema.
 6. Apply `PLAT-WEB-A11Y`'s agnostic rules (semantic HTML, `alt`, `aria-label`, headings, focus). Its
    container guard and `ErrorBoundary` rules are `web-spa` only; route boundaries are Phase 8.
@@ -288,7 +292,8 @@ Read: `ARCH-WEB-APP-COMPONENT`, `PLAT-WEB-DS-THEME`, `PLAT-WEB-DS-COMPONENT`, `P
 - [ ] Every icon-only control has `aria-label`; every `<img>` has `alt`; both themes meet contrast
       (`PLAT-WEB-DS-THEME-CONTRAST-01`).
 - [ ] The changed pages were looked at at 390 px and desktop width against `PLAT-WEB-DS-LAYOUT`'s
-      visual checklist (`PLAT-WEB-DS-LAYOUT-06`); say how (fixture render or deployed dev site).
+      visual checklist (`PLAT-WEB-DS-LAYOUT-06`): the screenshot suite covers the changed pages and states and
+      was looked at (`QG-WEB-VISUAL-01`, `-02`).
 
 ---
 
